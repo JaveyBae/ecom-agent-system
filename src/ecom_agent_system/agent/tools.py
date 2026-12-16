@@ -213,6 +213,24 @@ def _invalid(value, schema, path):
     return None
 
 
+def offered_tools(*, kb=True, agents=(), shopping=False):
+    """给主 agent 看的工具表。Toolbox 和导出 SFT 样本共用这一份，导出时按运行记录里的设置重建。
+
+    没接知识库时不给 search_policy；接了法规顾问时 search_policy 换成 consult_legal；开了购物加三个，
+    接了购物顾问时搜商品、看商品换成 shop_for，buy_now 留在主 agent 手里。
+    """
+    tools = list(TOOL_SCHEMAS)
+    if not kb:
+        tools = [tool for tool in tools if tool["function"]["name"] != "search_policy"]
+    elif "legal" in agents:
+        tools = [CONSULT_LEGAL if tool["function"]["name"] == "search_policy" else tool for tool in tools]
+    if not shopping:
+        return tools
+    if "shopper" in agents:
+        return tools + [SHOP_FOR] + [tool for tool in SHOPPING_SCHEMAS if tool["function"]["name"] == "buy_now"]
+    return tools + SHOPPING_SCHEMAS
+
+
 class Blocked(Exception):
     """harness 拦下的调用。outcome 记进审计日志：越权、政策不允许、凭证不足、需转人工、顾客未确认等。"""
 
@@ -252,18 +270,8 @@ class Toolbox:
 
     @property
     def tool_schemas(self):
-        """给模型看的工具：没接知识库时不给 search_policy；接了法规顾问时 search_policy 换成 consult_legal；开了购物加三个，
-        接了购物顾问时搜商品、看商品换成 shop_for，buy_now 留在主 agent 手里。"""
-        tools = list(TOOL_SCHEMAS)
-        if self.knowledge_base is None:
-            tools = [tool for tool in tools if tool["function"]["name"] != "search_policy"]
-        elif "legal" in self.agents:
-            tools = [CONSULT_LEGAL if tool["function"]["name"] == "search_policy" else tool for tool in tools]
-        if not self.shopping:
-            return tools
-        if "shopper" in self.agents:
-            return tools + [SHOP_FOR] + [tool for tool in SHOPPING_SCHEMAS if tool["function"]["name"] == "buy_now"]
-        return tools + SHOPPING_SCHEMAS
+        """给模型看的工具，见 offered_tools。"""
+        return offered_tools(kb=self.knowledge_base is not None, agents=self.agents, shopping=self.shopping)
 
     def call(self, name, arguments):
         """执行一个工具调用，返回能转成 JSON 的结果。被拦下的和业务上不允许的返回 error，不抛异常。"""

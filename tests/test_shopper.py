@@ -130,7 +130,18 @@ def test_stub_shoppers_bound_the_shoppers_effect(shop, knowledge_base):
     oracle.bind({"expected": {"purchases": [{"asin": "A1", "options": {"颜色分类": "白色"}}]}})
     toolbox = Toolbox(shop, knowledge_base, "U000001", T0, yes, shopping=True, agents={"shopper": oracle})
     assert toolbox.call("shop_for", {"need": "随便"})["options"] == {"颜色分类": "白色"}
-    assert toolbox.call("shop_for", {"need": "蓝牙耳机"})["options"] == {"颜色分类": "黑色"}  # 标准答案用完退回 cheapest
+    assert toolbox.call("shop_for", {"need": "蓝牙耳机"})["options"] == {"颜色分类": "白色"}  # 重问一次还是标准答案
+    nothing = StubShopper("oracle")
+    nothing.bind({"expected": {"purchases": []}})  # 不该买的场景：照 cheapest 报预算内没有
+    toolbox = Toolbox(shop, knowledge_base, "U000001", T0, yes, shopping=True, agents={"shopper": nothing})
+    assert not toolbox.call("shop_for", {"need": "蓝牙耳机", "max_price": 100})["found"]
+
+
+def test_sft_export_rebuilds_the_shopper_tool_list():
+    from ecom_agent_system.agent.flywheel import tool_schemas_for
+
+    names = [t["function"]["name"] for t in tool_schemas_for({"shopping": True, "agents": ["shopper"]})]
+    assert "shop_for" in names and "buy_now" in names and "search_products" not in names
 
 
 def _args(**overrides):

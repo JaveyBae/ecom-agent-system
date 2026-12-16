@@ -212,7 +212,7 @@ class Shopper(SubAgent):
 class StubShopper:
     """不用模型的购物顾问，给顾问的作用画上下界。
 
-    oracle：照场景的标准答案推荐（run_scenarios 每段对话前调 bind 换场景），标准答案里不该买的，退回到 cheapest 的做法；
+    oracle：照场景的标准答案按顺序推荐（run_scenarios 每段对话前调 bind 换场景）；标准答案里什么都不该买的，退回到 cheapest 的做法；
     cheapest：用需求原文搜，预算内最便宜的那件，规格取第一个有货的；预算内没有就报没找到，带上超预算里最便宜的价格。
     """
 
@@ -235,7 +235,7 @@ class StubShopper:
             return result
 
         if self.mode == "oracle" and self.expected:
-            wanted = self.expected.pop(0)
+            wanted = self.expected.pop(0) if len(self.expected) > 1 else self.expected[0]  # 最后一件不用掉：主 agent 重问一次还是它
             options = _first_available(call("get_product", {"asin": wanted["asin"]}), wanted.get("options") or {})
             return {"asin": wanted["asin"], "options": options, "reason": "桩：标准答案"}, steps, _no_usage()
         query = {"query": brief["need"], **({"max_price": brief["max_price"]} if brief.get("max_price") is not None else {})}
