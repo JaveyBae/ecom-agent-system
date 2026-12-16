@@ -70,6 +70,7 @@ uv run ecom-agent aftersales ... --bridge runs/suite/bridge --out runs/suite/aft
 | `--no-kb` | 不接知识库：没有 `search_policy`，提示词改成凭所知说明法规 |
 | `--no-memory` | 系统提示里不放顾客档案 |
 | `--legacy-harness` | 旧版提示词第 3、4 条，判断结果不带办理权限档（复现 2026-10-26 之前的 harness） |
+| `--prompt NAME_OR_PATH` | 系统提示词的版本：`src/ecom_agent_system/agent/prompts/` 下的名字（`v2` 当前、`v1` 旧版第 3、4 条），或任意 YAML 路径。YAML 用 `base: v2` 继承，只写要改的字段；每条记录的 `prompt` 记着版本号和指纹（`sha`）。`ecom-agent prompts` 列出内置版本。给了 `--prompt` 时措辞以它为准，`--legacy-harness` 只管判断结果带不带办理权限档 |
 | `--shopping` | 所有场景都给购物工具；默认只有混合情形开 |
 | `--agents legal,evidence` | 接法规顾问、凭证审核员；`--sub-hf MODEL` / `--sub-openai MODEL` 给子 agent 换模型；`--agents-stub approve \| reject` 用不带模型的桩画上下界 |
 | `--label`、`--append` | 会话编号前缀；输出文件已存在时接着写 |

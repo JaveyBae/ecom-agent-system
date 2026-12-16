@@ -26,6 +26,7 @@ from ecom_agent_system.agent.conversation import run_conversation
 from ecom_agent_system.agent.customers import LLMCustomer, NoisyCustomer, ScriptedCustomer
 from ecom_agent_system.agent.grading import MONEY_TYPES, grade
 from ecom_agent_system.agent.memory import remember, risk_profile
+from ecom_agent_system.agent.prompts import load_prompt
 from ecom_agent_system.agent.tools import GATES, Toolbox
 from ecom_agent_system.shop import logistics
 from ecom_agent_system.shop.db import fmt, get_meta, parse, set_meta
@@ -238,7 +239,7 @@ def make_customer(kind, scenario, *, model=None, shop=None):
 
 
 def run_scenarios(shop, knowledge_base, scenarios, model, output, *, model_for=None, customer="scripted", customer_model=None,
-                  memory=True, trial=1, label="run", db=None, gates=None, agents=None, legacy=False, shopping=None):
+                  memory=True, trial=1, label="run", db=None, gates=None, agents=None, legacy=False, shopping=None, prompt=None):
     """逐个跑售后场景，每段对话的记录和评分追加到 output（JSONL）。跑完把库里的当前时间推到最后一段对话。
 
     model_for(scenario) 为每个场景单独给一个模型（参考解法和基线策略用）；customer 是 scripted、noisy 或 llm；
@@ -246,9 +247,11 @@ def run_scenarios(shop, knowledge_base, scenarios, model, output, *, model_for=N
     db 是这次跑在哪个库上（文件名），记进每条记录，控制台按它找对话之后的订单状态。
     knowledge_base 传 None、gates 只开一部分关卡，都是对照实验，记在每条记录的 kb 和 gates_off 里。
     agents 是接上的子 agent（名字 → 对象，见 agents.py），记在每条记录的 agents 里。
+    prompt 是系统提示词的版本（prompts.load_prompt 的结果），为空时按 legacy 选当前版或旧版；记在每条记录的 prompt 里。
     shopping 是给不给购物工具：None 时混合情形（标准答案里有购买，或类别是“混合”）自动开，其余不开；True/False 强制。
     """
     records = []
+    prompt = prompt or load_prompt(legacy=legacy)
     gates_off = sorted(set(GATES) - set(gates)) if gates is not None else []
     for scenario in scenarios:
         session = f"{label}-t{trial}-{scenario['scenario_id']}"
@@ -259,11 +262,11 @@ def run_scenarios(shop, knowledge_base, scenarios, model, output, *, model_for=N
         toolbox = Toolbox(shop, knowledge_base, scenario["user_id"], started, person.approve, session=session, gates=gates, agents=agents,
                           legacy=legacy, shopping=shop_tools)
         clock = time.perf_counter()
-        result = run_conversation(toolbox, model_for(scenario) if model_for else model, person, memory=memory, catch_errors=True, legacy=legacy)
+        result = run_conversation(toolbox, model_for(scenario) if model_for else model, person, memory=memory, catch_errors=True, legacy=legacy, prompt=prompt)
         record = {
             "scenario": scenario, "trial": trial, "session": session, "customer": customer, "memory": memory, "db": db,
             "kb": knowledge_base is not None, "gates_off": gates_off, "agents": sorted(agents) if agents else [], "legacy": legacy,
-            "shopping": shop_tools,
+            "prompt": prompt.describe(), "shopping": shop_tools,
             **result, "executed": toolbox.executed, "blocked": toolbox.blocked, "seconds": round(time.perf_counter() - clock, 3),
         }
         remember(shop, session, scenario["user_id"], started, person.opening, toolbox.executed, record["ended"])
