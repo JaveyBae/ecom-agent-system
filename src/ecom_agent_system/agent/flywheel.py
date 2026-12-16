@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import copy
 
+from ecom_agent_system.agent.split import is_holdout
 from ecom_agent_system.agent.tools import CONSULT_LEGAL, SHOPPING_SCHEMAS, TOOL_SCHEMAS
 
 
@@ -29,6 +30,8 @@ def harvest(records, *, failed_only=False, lines="harvested", suffix="harvest"):
         passed = record.get("grade", {}).get("passed")
         if failed_only and passed:
             continue
+        if is_holdout(record):
+            continue  # 留出集的对话不回流，不然留出集就漏进开发集了
         if record.get("ended") == "error":
             continue
         said = customer_lines(record)
@@ -71,8 +74,8 @@ def export_sft(records, *, include_failed=False):
     """通过的对话 → SFT 样本：{"messages", "tools", "scenario_id", "kind"}。"""
     examples = []
     for record in records:
-        if record.get("ended") == "error":
-            continue
+        if record.get("ended") == "error" or is_holdout(record):
+            continue  # 留出集的对话也不进训练数据
         if not include_failed and not record.get("grade", {}).get("passed"):
             continue
         messages = []
