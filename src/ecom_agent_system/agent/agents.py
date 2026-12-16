@@ -10,6 +10,7 @@ complete(messages, tools) 接口：可以是同一个模型，也可以换一个
 - 购物顾问（shopper）：主 agent 的工具 shop_for(need, max_price, avoid)。只带 search_products 和 get_product，
   按需求、预算、不要的那件和原因、顾客的购物偏好挑一件，交回商品编号、规格和理由；没有下单工具。价格、规格、
   超没超预算由 Toolbox 按商城数据核对，下单还是主 agent 用 buy_now、过确认卡片。将来接训练好的购物 2B 就换这个位置；
+  ShopSimShopper 是另一种接法：训练好的购物 2B 在本地商品库模拟的 ShopSimulator 里，按它训练时的页面和动作购物；
 - 凭证审核员（evidence）：接在凭证关卡上。按质量问题、运输损毁、生鲜变质提交的申请，过了关键词检查之后
   再由审核员看一遍：填进 evidence 的问题描述、顾客在这次对话里的原话、商品是什么，判断问题描述是不是顾客
   说的、和商品对不对得上。驳回的申请按“凭证不足”拦下，原因还给主 agent。审核员没有任何办理工具。
@@ -209,6 +210,83 @@ class Shopper(SubAgent):
         return parse_recommendation(answer), steps, usage
 
 
+def shopsim_instruction(brief):
+    """把客服的简报写成 ShopSimulator 任务那样的一句需求：“Instruction: 要什么，价格不超过 N 元。”
+
+    购物 2B 训练时只见过一句话的需求，所以只写需求、预算和不要的那件，不放顾客的购物偏好。
+    """
+    text = (brief.get("need") or "").strip().rstrip("。.")
+    if brief.get("max_price") is not None:
+        text += f"，价格不超过{brief['max_price']:g}元"
+    if brief.get("avoid"):
+        text += f"。不要：{brief['avoid'].strip().rstrip('。.')}"
+    return f"Instruction: {text}。"
+
+
+class _Metered:
+    """给购物 2B 的模型套一层：每次调用记进用量；其余属性（observation 投影之类）照原样转过去。"""
+
+    def __init__(self, model, usage):
+        self._model, self._usage = model, usage
+
+    def complete(self, messages, tools):
+        started = time.perf_counter()
+        assistant = self._model.complete(messages, tools)
+        record_usage(self._model, messages, tools, assistant, self._usage, time.perf_counter() - started)
+        return assistant
+
+    def __getattr__(self, name):
+        return getattr(self._model, name)
+
+
+def load_collect(shopping_grpo):
+    """从 shopping-grpo-longhorizon 仓库取它的单条轨迹评测循环 collect_for_task。"""
+    import sys
+    from pathlib import Path
+
+    source = str(Path(shopping_grpo).resolve() / "src")
+    if source not in sys.path:
+        sys.path.insert(0, source)
+    from shopping_grpo.evaluation.rollout import collect_for_task
+
+    return collect_for_task
+
+
+class ShopSimShopper:
+    """训练好的购物 agent（如购物 2B）当购物顾问。
+
+    在本地商品库上模拟 ShopSimulator（shop/shopsim_env.py），用 shopping-grpo 自己的评测循环 collect_for_task
+    跑一条轨迹：同样的系统提示、工具、页面格式和动作守卫，只是需求换成客服交来的那句话。它点了 Buy Now
+    就把选中的商品和规格交回去，不下单；没买（放弃、步数用完、动作连续不合法）就报没找到。
+    轨迹里的每一步记进对话轨迹，工具名前面加 shopsim.，和主 agent 自己的 search_products、buy_now 分开。
+    """
+
+    name = "shopper"
+
+    def __init__(self, model, *, collect, max_steps=30):
+        self.model, self.collect, self.max_steps = model, collect, max_steps
+
+    def recommend(self, toolbox, brief):
+        from ecom_agent_system.shop.shopsim_env import LocalShopEnv
+
+        env = LocalShopEnv(toolbox.shop.conn, shopsim_instruction(brief))
+        usage = _no_usage()
+        trajectory = self.collect({"task_id": 0}, _Metered(self.model, usage), env_factory=lambda base_url=None: env,
+                                  max_steps=self.max_steps)
+        usage["model_seconds"] = round(usage["model_seconds"], 3)
+        steps = [{"tool": f"shopsim.{step['tool_name']}", "arguments": step.get("parameters"),
+                  "result": {"observation": (step.get("observation") or "")[:600]}, "seconds": 0.0}
+                 for step in trajectory.get("steps", [])]
+        blocked = len(trajectory.get("blocked_tool_calls") or [])
+        where = f"{trajectory.get('status')}，{len(steps)} 步" + (f"，{blocked} 次动作被拦" if blocked else "")
+        if trajectory.get("error"):
+            where += f"，出错：{trajectory['error'].get('message', '')[:80]}"
+        if env.purchase:
+            return {"asin": env.purchase["asin"], "options": env.purchase["options"], "reason": f"购物顾问选中了这件（{where}）"}, steps, usage
+        reason = "购物顾问看过以后没有合适的" if env.finished else "购物顾问没有选出商品"
+        return {"asin": None, "reason": f"{reason}（{where}）"}, steps, usage
+
+
 class StubShopper:
     """不用模型的购物顾问，给顾问的作用画上下界。
 
@@ -224,7 +302,9 @@ class StubShopper:
         self.mode, self.expected = mode, []
 
     def bind(self, scenario):
-        self.expected = list((scenario.get("expected") or {}).get("purchases") or [])
+        expected = scenario.get("expected") or {}
+        need = expected.get("need")  # 按需求买的场景：出题的那件就是标准答案
+        self.expected = list(expected.get("purchases") or ([{"asin": need["asin"], "options": need.get("options") or {}}] if need else []))
 
     def recommend(self, toolbox, brief):
         steps = []

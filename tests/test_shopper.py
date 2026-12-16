@@ -145,7 +145,8 @@ def test_sft_export_rebuilds_the_shopper_tool_list():
 
 
 def _args(**overrides):
-    values = {"agents": "shopper", "agents_stub": None, "shopper_stub": None, "no_kb": False, "sub_openai": None, "sub_hf": None, "hf": None}
+    values = {"agents": "shopper", "agents_stub": None, "shopper_stub": None, "shopper_shopsim": None, "shopper_max_steps": 30,
+              "no_kb": False, "sub_openai": None, "sub_hf": None, "hf": None}
     return Namespace(**{**values, **overrides})
 
 

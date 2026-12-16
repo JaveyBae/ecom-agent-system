@@ -28,6 +28,8 @@
     # 购物顾问（shopper）顶替搜商品、看商品，只推荐不下单；--shopper-stub 用不带模型的桩画上下界
     uv run ecom-agent aftersales ... --openai deepseek-v4.1-flash --agents shopper --sub-hf Qwen/Qwen3.5-2B --only 混合 --out ...
     uv run ecom-agent aftersales ... --openai deepseek-v4.1-flash --agents shopper --shopper-stub oracle --only 混合 --out ...
+    # 购物顾问换成训练好的购物 2B：用 shopping-grpo 的评测循环，在本地商品库模拟的 ShopSimulator 里购物，只推荐不下单
+    uv run ecom-agent aftersales ... --openai deepseek-v4.1-flash --agents shopper --shopper-shopsim ../shopping-grpo-longhorizon --sub-hf <购物 2B 的检查点> --only 混合 --out ...
     # 换一版系统提示词（prompts/ 下的名字或任意 YAML 路径，可用 base 继承）；ecom-agent prompts 列出内置版本和指纹
     uv run ecom-agent aftersales ... --prompt runs/exp/rule5.yaml --out runs/exp/aftersales-rule5.jsonl
     uv run ecom-agent prompts
@@ -55,7 +57,7 @@ from collections import Counter
 from pathlib import Path
 
 from ecom_agent_system.agent import bridge
-from ecom_agent_system.agent.agents import AGENT_NAMES, SHOPPER_STUBS, build_agents, stub_agents
+from ecom_agent_system.agent.agents import AGENT_NAMES, SHOPPER_STUBS, ShopSimShopper, build_agents, load_collect, stub_agents
 from ecom_agent_system.agent.baselines import BASELINES
 from ecom_agent_system.agent.bridge import FileBridge
 from ecom_agent_system.agent.diagnose import diagnose, holdout_ids, to_markdown
@@ -209,6 +211,9 @@ def _agents(args, model):
         sub_model = HFModel(args.sub_hf, temperature=0.0, max_new_tokens=args.max_new_tokens, seed=args.seed)
     if sub_model is None:
         sys.exit("子 agent 需要模型：--sub-hf 或 --sub-openai；不用模型的话用 --agents-stub approve|reject、--shopper-stub oracle|cheapest")
+    if "shopper" in rest and args.shopper_shopsim:  # 训练好的购物 agent：在模拟的 ShopSimulator 里按它训练时的页面购物
+        agents["shopper"] = ShopSimShopper(sub_model, collect=load_collect(args.shopper_shopsim), max_steps=args.shopper_max_steps)
+        rest = [name for name in rest if name != "shopper"]
     agents.update(build_agents(rest, sub_model))
     return {name: agents[name] for name in AGENT_NAMES if name in agents}
 
@@ -393,6 +398,9 @@ def main(argv=None):
     aftersales_parser.add_argument("--agents-stub", choices=["approve", "reject"], help="子 agent 用不带模型的桩：凭证审核员全部通过或全部驳回")
     aftersales_parser.add_argument("--shopper-stub", choices=list(SHOPPER_STUBS),
                                    help="购物顾问用不带模型的桩：oracle 照标准答案推荐，cheapest 推荐搜出来最便宜的那件")
+    aftersales_parser.add_argument("--shopper-shopsim", metavar="SHOPPING_GRPO",
+                                   help="购物顾问换成训练好的购物 agent：给 shopping-grpo-longhorizon 仓库的路径，用它的评测循环在本地商品库模拟的 ShopSimulator 里购物；模型用 --sub-hf / --sub-openai")
+    aftersales_parser.add_argument("--shopper-max-steps", type=int, default=30, help="--shopper-shopsim 时一次购物最多几步")
     aftersales_parser.add_argument("--sub-hf", metavar="MODEL", help="子 agent 用这个本机模型（和 --hf 相同时共用）；默认用主 agent 的模型")
     aftersales_parser.add_argument("--sub-openai", metavar="MODEL", help="子 agent 用 OpenAI 兼容接口上的这个模型")
     aftersales_parser.add_argument("--customer", choices=["scripted", "noisy", "llm"], default="scripted", help="顾客怎么扮演")
