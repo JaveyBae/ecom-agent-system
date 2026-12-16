@@ -26,3 +26,7 @@
 | DeepSeek-V4.1-Flash，32 段混合对话 | 24 / 24 | 8 / 8 |
 
 > 局限：这 237 段都是人看过、调过提示词的，留出集只保证“自动改进没看过”。真正没见过的测试集（新情形模板、新顾客表达、换种子的世界）还在路线图上。
+
+## 失败诊断
+
+`diagnose-dsflash-full.md` 是 `uv run ecom-agent diagnose runs/suite/aftersales-dsflash-full.jsonl --format md` 的输出（DeepSeek 当前 harness，开发集 154 段里没过的 11 段，6 类）。最多的一类是欺诈赔偿该直接转人工却先追问细节（4 段），和路线图里“提示词第 5 条”那一项对得上。
