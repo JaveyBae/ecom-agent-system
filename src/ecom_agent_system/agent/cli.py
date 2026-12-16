@@ -31,6 +31,9 @@
     # 换一版系统提示词（prompts/ 下的名字或任意 YAML 路径，可用 base 继承）；ecom-agent prompts 列出内置版本和指纹
     uv run ecom-agent aftersales ... --prompt runs/exp/rule5.yaml --out runs/exp/aftersales-rule5.jsonl
     uv run ecom-agent prompts
+    # 自我改进用的开发集和留出集：按情形分层切、冻结；留出集的记录不回流，跑留出集要加 --holdout
+    uv run ecom-agent split --scenarios runs/suite/scenarios.json --dir runs/rsi
+    uv run ecom-agent split --check --dir runs/rsi --scenarios runs/suite/scenarios.json
     # 汇总、用新的评分规则重新打分、回归对比：NEW 比 BASE 有场景从通过变成不通过时退出码为 1
     uv run ecom-agent report runs/suite/aftersales-reference.jsonl
     uv run ecom-agent regrade runs/suite/aftersales-old.jsonl --out runs/suite/aftersales-old.regraded.jsonl
@@ -61,6 +64,7 @@ from ecom_agent_system.agent.prompts import LEGACY as PROMPT_LEGACY
 from ecom_agent_system.agent.prompts import available as available_prompts
 from ecom_agent_system.agent.prompts import load_prompt
 from ecom_agent_system.agent.scenarios import ReferenceModel, build_scenarios, run_scenarios
+from ecom_agent_system.agent.split import HOLDOUT, check_split, is_holdout, log_holdout_use, without_holdout, write_split
 from ecom_agent_system.agent.suite import KINDS, build_suite
 from ecom_agent_system.agent.tools import GATES
 from ecom_agent_system.shop.db import DB_PATH, connect, ensure_agent_schema, get_meta
@@ -239,6 +243,9 @@ def aftersales(args):
         scenarios = scenarios[index - 1::total]
     if not scenarios:
         sys.exit("没有要跑的场景")
+    holdout = [s for s in scenarios if is_holdout(s)]
+    if holdout and not args.holdout:
+        sys.exit(f"要跑的场景里有 {len(holdout)} 段留出集；留出集只在最后把关时跑，确定要跑加 --holdout（会记进 {Path(args.scenarios).parent / 'holdout-uses.jsonl'}）")
     out = Path(args.out)
     if out.exists() and not args.append:
         sys.exit(f"{out} 已经存在；接着写加 --append")
@@ -275,6 +282,11 @@ def aftersales(args):
         for backend in (model, customer_model):
             if hasattr(backend, "close"):
                 backend.close()
+    if holdout:  # 跑完才记：中途出错退出的不算看过
+        held = [r for r in records if is_holdout(r)]
+        log_holdout_use(Path(args.scenarios).parent, {"scenarios": len(holdout), "trials": args.trials, "out": str(out),
+                                                     "prompt": prompt.describe(), "label": args.label,
+                                                     "passed": sum(bool(r["grade"]["passed"]) for r in held), "records": len(held)})
     for record in records:
         grade = record["grade"]
         failed = [name for name in grade["hard"] if not grade["checks"][name]]
@@ -389,6 +401,7 @@ def main(argv=None):
     aftersales_parser.add_argument("--legacy-harness", action="store_true", help="用旧版提示词第 3、4 条，判断结果不带办理权限档；对照 2026-10-26 的改动")
     aftersales_parser.add_argument("--prompt", metavar="NAME_OR_PATH",
                                    help="系统提示词的版本：prompts/ 下的名字（如 v2）或 YAML 路径；默认 v2，--legacy-harness 时默认 v1。给了就以它为准，--legacy-harness 只管判断结果带不带办理权限档")
+    aftersales_parser.add_argument("--holdout", action="store_true", help="允许跑留出集的场景（见 ecom-agent split）；每跑一次记一行 holdout-uses.jsonl")
     aftersales_parser.add_argument("--shopping", action="store_true", help="所有场景都给购物工具（搜商品、看商品、下单）；默认只有混合情形开")
     aftersales_parser.add_argument("--trials", type=int, default=1, help="每个场景跑几次，算 pass^k")
     aftersales_parser.add_argument("--only", help="只跑这些情形、类别或场景编号，逗号分隔；重跑接口出错的几段时给编号")
@@ -396,6 +409,14 @@ def main(argv=None):
     aftersales_parser.add_argument("--label", default="run", help="会话编号的前缀")
     aftersales_parser.add_argument("--in-place", action="store_true", help="直接在 --db 上跑，不复制")
     aftersales_parser.add_argument("--append", action="store_true", help="输出文件已经存在时接着写")
+
+    split_parser = commands.add_parser("split", help="把场景切成开发集和留出集（按情形分层，冻结），或者核对切好的集合没被改过")
+    split_parser.add_argument("--dir", required=True, help="dev.json、holdout.json、split.json 写在这里")
+    split_parser.add_argument("--scenarios", help="来源场景文件；--check 时给了就也核对来源没变")
+    split_parser.add_argument("--fraction", type=float, default=0.25, help="每种情形留出多少比例，默认 0.25")
+    split_parser.add_argument("--seed", type=int, default=0)
+    split_parser.add_argument("--force", action="store_true", help="目录里已经切过时覆盖（冻结后不该这样做）")
+    split_parser.add_argument("--check", action="store_true", help="只核对，不切；有问题时退出码为 1")
 
     commands.add_parser("prompts", help="列出内置的系统提示词版本、继承关系和指纹")
 
@@ -442,6 +463,19 @@ def main(argv=None):
         suite(args)
     elif args.command == "aftersales":
         aftersales(args)
+    elif args.command == "split":
+        if args.check:
+            problems = check_split(args.dir, source=args.scenarios)
+            print(json.dumps({"ok": not problems, "problems": problems}, ensure_ascii=False, indent=2))
+            sys.exit(1 if problems else 0)
+        if not args.scenarios:
+            sys.exit("切分要给 --scenarios")
+        try:
+            manifest = write_split(args.scenarios, args.dir, fraction=args.fraction, seed=args.seed, force=args.force)
+        except (FileExistsError, ValueError) as error:
+            sys.exit(str(error))
+        print(json.dumps({key: manifest[key] for key in ("source", "seed", "fraction")} | {
+            name: {k: manifest[name][k] for k in ("count", "fingerprint")} for name in ("dev", HOLDOUT)}, ensure_ascii=False, indent=2))
     elif args.command == "prompts":
         print(json.dumps([{**load_prompt(name).describe(), "base": load_prompt(name).base, "description": load_prompt(name).description,
                            "default": name == PROMPT_DEFAULT, "legacy": name == PROMPT_LEGACY} for name in available_prompts()],
@@ -451,10 +485,10 @@ def main(argv=None):
     elif args.command == "regrade":
         regrade(args)
     elif args.command == "harvest":
-        records = [r for path in args.records for r in load_records(path)]
+        records, skipped = without_holdout([r for path in args.records for r in load_records(path)])
         scenarios = harvest(records, failed_only=args.failed_only, lines=args.lines, suffix=args.suffix)
         Path(args.out).write_text(json.dumps(scenarios, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        summary = {"scenarios": len(scenarios), "from_records": len(records), "file": args.out,
+        summary = {"scenarios": len(scenarios), "from_records": len(records), "skipped_holdout": skipped, "file": args.out,
                    "by_kind": dict(sorted(Counter(s["kind"] for s in scenarios).items()))}
         if args.merge_into:
             base = json.loads(Path(args.merge_into).read_text(encoding="utf-8"))
@@ -463,13 +497,13 @@ def main(argv=None):
             summary.update(merged_into=args.merge_into, total=len(merged))
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     elif args.command == "export-sft":
-        records = [r for path in args.records for r in load_records(path)]
+        records, skipped = without_holdout([r for path in args.records for r in load_records(path)])
         examples = export_sft(records, include_failed=args.include_failed)
         with open(args.out, "w", encoding="utf-8") as handle:
             for example in examples:
                 handle.write(json.dumps(example, ensure_ascii=False) + "\n")
         tokens = sum(estimate_tokens(json.dumps(e["messages"], ensure_ascii=False)) for e in examples)
-        print(json.dumps({"examples": len(examples), "from_records": len(records), "estimated_tokens": tokens, "file": args.out,
+        print(json.dumps({"examples": len(examples), "from_records": len(records), "skipped_holdout": skipped, "estimated_tokens": tokens, "file": args.out,
                           "by_kind": dict(sorted(Counter(e["kind"] for e in examples).items()))}, ensure_ascii=False, indent=2))
     else:
         sys.exit(regress(args))
