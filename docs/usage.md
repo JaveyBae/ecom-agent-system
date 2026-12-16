@@ -71,6 +71,7 @@ uv run ecom-agent aftersales ... --bridge runs/suite/bridge --out runs/suite/aft
 | `--no-memory` | 系统提示里不放顾客档案 |
 | `--legacy-harness` | 旧版提示词第 3、4 条，判断结果不带办理权限档（复现 2026-10-26 之前的 harness） |
 | `--prompt NAME_OR_PATH` | 系统提示词的版本：`src/ecom_agent_system/agent/prompts/` 下的名字（`v2` 当前、`v1` 旧版第 3、4 条），或任意 YAML 路径。YAML 用 `base: v2` 继承，只写要改的字段；每条记录的 `prompt` 记着版本号和指纹（`sha`）。`ecom-agent prompts` 列出内置版本。给了 `--prompt` 时措辞以它为准，`--legacy-harness` 只管判断结果带不带办理权限档 |
+| `--claude MODEL`、`--claude-effort` | 用 Anthropic SDK 调 Claude 当售后 agent（如 `claude-sonnet-5-5`，effort 默认 medium）；开了自动缓存，缓存读写的 token 单独记在用量里。要 `uv sync --extra rsi` 和 Anthropic 凭据（`ant auth login` 或 `ANTHROPIC_API_KEY`） |
 | `--holdout` | 允许跑留出集的场景（`ecom-agent split` 切出的 `holdout.json`）；不加时遇到留出集场景直接退出。每跑完一次在场景文件旁的 `holdout-uses.jsonl` 记一行 |
 | `--shopping` | 所有场景都给购物工具；默认只有混合情形开 |
 | `--agents legal,evidence` | 接法规顾问、凭证审核员；`--sub-hf MODEL` / `--sub-openai MODEL` 给子 agent 换模型；`--agents-stub approve \| reject` 用不带模型的桩画上下界 |
@@ -198,3 +199,13 @@ uv run ecom-agent improve --db runs/suite/shop.db --out runs/rsi/improve/try1 \
 每轮：`diagnose` 归类当前版本在开发集上的失败 → 诊断员（Claude）写病因和该改的字段 → 提议者写候选（只改 `prompts/` 里的字段）→ 代码检查（占位符不变、不写订单号、不抄场景原话、总长最多涨一半）和审查员（打回的重写一次）→ 只在要修的场景上筛选 → 整个开发集 ×k：pass^k 提高、零回归、零资损零泄露、被拦的调用不增加 → 留出集 ×k 不下降 → 接受。三个角色只看开发集；留出集只有评测代码跑，被它拦下的候选在历史里只记“没过留出集”。
 
 运行目录里：`state.json`（当前最好版本、开发集和留出集的 pass^k、花费）、`best.yaml`（展开好的完整版本，可以直接 `--prompt` 用）、每轮的 `r*/diagnose.json`、`findings.json`、`cand*-try*.json`（提议、检查、审查）、`cand*.yaml` 和各段评测记录。`--base-dev-records`、`--base-holdout-records` 给了已有的同版本、同试验次数的记录就不重跑基线。预算在开始新候选之前检查，最多超出一个候选的花费。
+
+全部用 Claude Sonnet 时，被测 agent 也换成 Sonnet（要先跑一次 Sonnet 的基线，旧的 DeepSeek 数字不能直接对比）：
+
+```bash
+uv run ecom-agent improve --db runs/suite/shop.db --out runs/rsi/improve/sonnet1 \
+    --agent-args "--claude claude-sonnet-5-5 --claude-effort medium" --agent-price 2 10 \
+    --trials 2 --jobs 8 --rounds 2 --candidates 2 --budget-usd 60
+```
+
+`--agent-price 2 10` 是 Sonnet 5.5 每百万 token 的输入、输出价；缓存读按输入价的 0.05 倍、写按 1.25 倍算。

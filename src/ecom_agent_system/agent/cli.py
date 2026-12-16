@@ -167,6 +167,10 @@ def _agent_model(args):
         return None, BASELINES[args.baseline]
     if args.openai:
         return _openai(args.openai, args.base_url, args.api_key_env, args.temperature, _extra_body(args), args.retries, args.backoff), None
+    if args.claude:
+        from ecom_agent_system.agent.claude import ClaudeModel
+
+        return ClaudeModel(args.claude, effort=args.claude_effort), None
     if args.hf:
         from ecom_agent_system.agent.models import HFModel
 
@@ -404,12 +408,15 @@ def main(argv=None):
     backend = aftersales_parser.add_mutually_exclusive_group(required=True)
     backend.add_argument("--bridge", help="文件桥目录：Claude Code 或人扮演模型")
     backend.add_argument("--openai", metavar="MODEL", help="OpenAI 兼容接口上的模型名")
+    backend.add_argument("--claude", metavar="MODEL", help="用 Anthropic SDK 调 Claude，如 claude-sonnet-5-5（要 uv sync --extra rsi 和 Anthropic 凭据）")
     backend.add_argument("--reference", action="store_true", help="照场景里的参考解法执行，检查场景和评分")
     backend.add_argument("--hf", metavar="MODEL", help="本机用 transformers 跑的模型名或路径，如 Qwen/Qwen3.5-2B")
     backend.add_argument("--baseline", choices=list(BASELINES), help="不用模型的基线策略，用来校准评分")
     aftersales_parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1", help="OpenAI 兼容接口的地址")
     aftersales_parser.add_argument("--api-key-env", default="OPENAI_API_KEY", help="从哪个环境变量读 API key")
     aftersales_parser.add_argument("--extra-body", metavar="JSON", help='并进每个请求的字段，如 \'{"thinking": {"type": "disabled"}}\'')
+    aftersales_parser.add_argument("--claude-effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"],
+                                   help="--claude 时的 effort（思考深度和花费）")
     aftersales_parser.add_argument("--temperature", type=float, default=0.0)
     aftersales_parser.add_argument("--retries", type=int, default=2, help="接口超时、429、5xx 时重试几次；限流严的接口用 8")
     aftersales_parser.add_argument("--backoff", type=float, default=1.0, help="第一次重试等几秒，之后翻倍，最多 60 秒")

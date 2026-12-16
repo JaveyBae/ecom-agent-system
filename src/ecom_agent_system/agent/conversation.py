@@ -86,6 +86,9 @@ def record_usage(model, messages, tools, assistant, usage, seconds):
     if reported.get("input_tokens") is not None:
         usage["input_tokens"] += reported["input_tokens"]
         usage["output_tokens"] += reported.get("output_tokens") or 0
+        for key in ("cache_read_input_tokens", "cache_creation_input_tokens"):  # Claude 的缓存读写（已含在 input_tokens 里）
+            if reported.get(key):
+                usage[key] = usage.get(key, 0) + reported[key]
         return
     usage["estimated"] = True
     usage["input_tokens"] += estimate_tokens(json.dumps(messages, ensure_ascii=False) + json.dumps(tools, ensure_ascii=False))

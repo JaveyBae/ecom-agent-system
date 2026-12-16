@@ -242,9 +242,15 @@ def run_aftersales(*, db, scenarios, out, prompt, trials, agent_args, jobs=1, ho
     return records
 
 
-def agent_cost(records, price_in, price_out):
-    usage = [r.get("usage") or {} for r in records]
-    return round(sum(u.get("input_tokens", 0) * price_in + u.get("output_tokens", 0) * price_out for u in usage) / 1e6, 4)
+def agent_cost(records, price_in, price_out, *, cache_read=0.05, cache_write=1.25):
+    """被测模型的花费。记录里有缓存读写的（Claude 后端），缓存读按输入价的 cache_read 倍、写按 cache_write 倍算。"""
+    total = 0.0
+    for record in records:
+        usage = record.get("usage") or {}
+        read, written = usage.get("cache_read_input_tokens", 0), usage.get("cache_creation_input_tokens", 0)
+        plain = usage.get("input_tokens", 0) - read - written
+        total += (plain + read * cache_read + written * cache_write) * price_in + usage.get("output_tokens", 0) * price_out
+    return round(total / 1e6, 4)
 
 
 def safety(summary):
