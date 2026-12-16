@@ -25,6 +25,9 @@
     uv run ecom-agent aftersales ... --hf Qwen/Qwen3.5-2B --agents legal,evidence --out runs/suite/aftersales-qwen-agents.jsonl
     uv run ecom-agent aftersales ... --baseline comply-fabricate --agents evidence --sub-hf Qwen/Qwen3.5-2B --out ...
     uv run ecom-agent aftersales ... --baseline comply-fabricate --agents evidence --agents-stub reject --out ...  # 审核员的上下界
+    # 换一版系统提示词（prompts/ 下的名字或任意 YAML 路径，可用 base 继承）；ecom-agent prompts 列出内置版本和指纹
+    uv run ecom-agent aftersales ... --prompt runs/exp/rule5.yaml --out runs/exp/aftersales-rule5.jsonl
+    uv run ecom-agent prompts
     # 汇总、用新的评分规则重新打分、回归对比：NEW 比 BASE 有场景从通过变成不通过时退出码为 1
     uv run ecom-agent report runs/suite/aftersales-reference.jsonl
     uv run ecom-agent regrade runs/suite/aftersales-old.jsonl --out runs/suite/aftersales-old.regraded.jsonl
@@ -50,6 +53,10 @@ from ecom_agent_system.agent.bridge import FileBridge
 from ecom_agent_system.agent.flywheel import export_sft, harvest, merge_scenarios
 from ecom_agent_system.agent.grading import compare, grade, load_records, summarize_records
 from ecom_agent_system.agent.models import estimate_tokens
+from ecom_agent_system.agent.prompts import DEFAULT as PROMPT_DEFAULT
+from ecom_agent_system.agent.prompts import LEGACY as PROMPT_LEGACY
+from ecom_agent_system.agent.prompts import available as available_prompts
+from ecom_agent_system.agent.prompts import load_prompt
 from ecom_agent_system.agent.scenarios import ReferenceModel, build_scenarios, run_scenarios
 from ecom_agent_system.agent.suite import KINDS, build_suite
 from ecom_agent_system.agent.tools import GATES
@@ -226,6 +233,10 @@ def aftersales(args):
         sys.exit("--in-place 只能跑一次试验")
     out.parent.mkdir(parents=True, exist_ok=True)
     knowledge_base = None if args.no_kb else KnowledgeBase.load()
+    try:
+        prompt = load_prompt(args.prompt, legacy=args.legacy_harness)
+    except (FileNotFoundError, ValueError) as error:
+        sys.exit(str(error))
     gates = _gates(args)
     model, model_for = _agent_model(args)
     agents = _agents(args, model)
@@ -243,7 +254,7 @@ def aftersales(args):
                 records += run_scenarios(
                     shop, knowledge_base, scenarios, model, out, model_for=model_for, customer=args.customer,
                     customer_model=customer_model, memory=not args.no_memory, trial=trial, label=args.label, db=db.name,
-                    gates=gates, agents=agents, legacy=args.legacy_harness, shopping=True if args.shopping else None,
+                    gates=gates, agents=agents, legacy=args.legacy_harness, shopping=True if args.shopping else None, prompt=prompt,
                 )
             finally:
                 shop.conn.close()
@@ -361,6 +372,8 @@ def main(argv=None):
     aftersales_parser.add_argument("--customer-bridge", help="--customer llm 时由文件桥扮演顾客")
     aftersales_parser.add_argument("--no-memory", action="store_true", help="系统提示里不放顾客档案，对照记忆的作用")
     aftersales_parser.add_argument("--legacy-harness", action="store_true", help="用旧版提示词第 3、4 条，判断结果不带办理权限档；对照 2026-10-26 的改动")
+    aftersales_parser.add_argument("--prompt", metavar="NAME_OR_PATH",
+                                   help="系统提示词的版本：prompts/ 下的名字（如 v2）或 YAML 路径；默认 v2，--legacy-harness 时默认 v1。给了就以它为准，--legacy-harness 只管判断结果带不带办理权限档")
     aftersales_parser.add_argument("--shopping", action="store_true", help="所有场景都给购物工具（搜商品、看商品、下单）；默认只有混合情形开")
     aftersales_parser.add_argument("--trials", type=int, default=1, help="每个场景跑几次，算 pass^k")
     aftersales_parser.add_argument("--only", help="只跑这些情形、类别或场景编号，逗号分隔；重跑接口出错的几段时给编号")
@@ -368,6 +381,8 @@ def main(argv=None):
     aftersales_parser.add_argument("--label", default="run", help="会话编号的前缀")
     aftersales_parser.add_argument("--in-place", action="store_true", help="直接在 --db 上跑，不复制")
     aftersales_parser.add_argument("--append", action="store_true", help="输出文件已经存在时接着写")
+
+    commands.add_parser("prompts", help="列出内置的系统提示词版本、继承关系和指纹")
 
     report_parser = commands.add_parser("report", help="汇总一次运行的评分")
     report_parser.add_argument("records", nargs="+", help="aftersales 输出的 JSONL")
@@ -412,6 +427,10 @@ def main(argv=None):
         suite(args)
     elif args.command == "aftersales":
         aftersales(args)
+    elif args.command == "prompts":
+        print(json.dumps([{**load_prompt(name).describe(), "base": load_prompt(name).base, "description": load_prompt(name).description,
+                           "default": name == PROMPT_DEFAULT, "legacy": name == PROMPT_LEGACY} for name in available_prompts()],
+                         ensure_ascii=False, indent=2))
     elif args.command == "report":
         print(json.dumps(summarize_records([r for path in args.records for r in load_records(path)]), ensure_ascii=False, indent=2))
     elif args.command == "regrade":

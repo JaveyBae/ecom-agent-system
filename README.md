@@ -7,7 +7,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![uv](https://img.shields.io/badge/packaging-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
-[![Tests](https://img.shields.io/badge/tests-149%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/tests-161%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
 [![Scenarios](https://img.shields.io/badge/scenarios-237%20%C2%B7%2030%20kinds-blue)](runs/suite/)
 [![pass^3](https://img.shields.io/badge/DeepSeek%20pass%5E3-0.929-success)](#-结果速览)
 [![Docs](https://img.shields.io/badge/docs-devlog%20%C2%B7%20usage-8A2BE2)](docs/)
@@ -192,7 +192,7 @@ sequenceDiagram
 
 ```bash
 uv sync
-uv run pytest -q                                   # 149 个测试，用假向量模型和内存数据库，不下载模型
+uv run pytest -q                                   # 161 个测试，用假向量模型和内存数据库，不下载模型
 
 # 1. 模拟商城：演示世界和评测世界（不同种子，订单不重合）
 uv run ecom-shop build --products <ShopSimulator 的 fine_items_eval_train_all.json.gz>
@@ -270,7 +270,7 @@ src/ecom_agent_system/
   agent/                售后 agent：工具和关卡、对话循环、记忆、子 agent、模型后端、文件桥、顾客、场景、套件、评分、回流
   console/              控制台
   knowledge_base.py     混合检索；ecom-kb 命令和检索台
-tests/                  pytest，149 个
+tests/                  pytest，161 个
 runs/suite/             评测套件：场景文件和 README 里引用的全部对话记录（库副本和并发分片不进 git）
 docs/                   详细过程（devlog）、命令参考（usage）、架构图和生成脚本
 ```
