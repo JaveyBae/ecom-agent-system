@@ -7,7 +7,7 @@ Simulated shop · Legal knowledge base · Gated harness · 237-scenario eval sui
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![uv](https://img.shields.io/badge/packaging-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
-[![Tests](https://img.shields.io/badge/tests-186%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/tests-190%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
 [![Scenarios](https://img.shields.io/badge/scenarios-237%20%C2%B7%2030%20kinds-blue)](runs/suite/)
 [![pass^3](https://img.shields.io/badge/DeepSeek%20pass%5E3-0.929-success)](#-results)
 [![Docs](https://img.shields.io/badge/docs-devlog%20%C2%B7%20usage-8A2BE2)](docs/)
@@ -186,7 +186,7 @@ Text-based checks can misjudge, so they are calibrated with the reference soluti
 ### Sub-agents, mixed conversations, data flywheel
 
 - **Sub-agents without a separate orchestration layer.** The legal advisor is attached to the main agent as the tool `consult_legal`; it retrieves and reads the articles itself and hands back only the conclusion and the article numbers. The evidence reviewer sits behind the evidence gate and judges, from the customer's own words and the product name, whether the description is what the customer said. Each gets only the material it needs and has no action tools; out-of-bounds calls are recorded as unauthorized. There is no router: shopping and after-sales share the customer, the orders and the memory, and a hand-off would only lose information.
-- **Shopping advisor** (`--agents shopper`): the same pattern for shopping. The main agent hands the need, budget and the item just returned (with the reason) to the advisor via `shop_for`; the advisor only has product search and product details and returns one recommendation. The harness checks options, unit price and budget against the shop's data, and the main agent still places the order with `buy_now` behind the confirmation card. `--shopper-stub oracle|cheapest` gives the bounds. This is where the trained shopping 2B plugs into the conversation.
+- **Shopping advisor** (`--agents shopper`): the same pattern for shopping. The main agent hands the need, budget and the item just returned (with the reason) to the advisor via `shop_for`; the advisor only has product search and product details and returns one recommendation. The harness checks options, unit price and budget against the shop's data, and the main agent still places the order with `buy_now` behind the confirmation card. `--shopper-stub oracle|cheapest` gives the bounds. The trained shopping 2B plugs in with `--shopper-shopsim <shopping-grpo repo>`: ShopSimulator only takes a task id, not a free-text need, so a ShopSimulator with the same interface and page format runs on the local catalog (`shop/shopsim_env.py`) under shopping-grpo's own rollout loop; Buy Now hands back the choice and places no order.
 - **Shopping and after-sales in one conversation**: the same agent gets three more tools (search products, view a product, place an order); orders pass the same gates as after-sales, and the total goes on the confirmation card.
 - **Data flywheel**: `harvest` turns transcripts back into scenarios (expected outcome copied, lines taken from the customer's own words) or a regression set (failed ones only); `export-sft` exports passed conversations as SFT samples with the tool list.
 
@@ -196,7 +196,7 @@ Requires Python 3.12 and [uv](https://docs.astral.sh/uv/). The product data come
 
 ```bash
 uv sync
-uv run pytest -q                                   # 186 tests, with a fake embedding model and an in-memory database; no model download
+uv run pytest -q                                   # 190 tests, with a fake embedding model and an in-memory database; no model download
 
 # 1. Simulated shop: a demo world and an evaluation world (different seeds, no overlapping orders)
 uv run ecom-shop build --products <ShopSimulator's fine_items_eval_train_all.json.gz>
@@ -274,7 +274,7 @@ src/ecom_agent_system/
   agent/                After-sales agent: tools and gates, conversation loop, memory, sub-agents, model backends, file bridge, customers, scenarios, suite, grading, flywheel
   console/              Console
   knowledge_base.py     Hybrid retrieval; the ecom-kb command and the search page
-tests/                  pytest, 186 tests
+tests/                  pytest, 190 tests
 runs/suite/             Eval suite: scenario files and every transcript cited in the README (database copies and shard files are not in git)
 docs/                   Dev log, command reference, architecture diagrams and the script that generates them
 ```

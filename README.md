@@ -7,7 +7,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![uv](https://img.shields.io/badge/packaging-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
-[![Tests](https://img.shields.io/badge/tests-186%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/tests-190%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
 [![Scenarios](https://img.shields.io/badge/scenarios-237%20%C2%B7%2030%20kinds-blue)](runs/suite/)
 [![pass^3](https://img.shields.io/badge/DeepSeek%20pass%5E3-0.929-success)](#-结果速览)
 [![Docs](https://img.shields.io/badge/docs-devlog%20%C2%B7%20usage-8A2BE2)](docs/)
@@ -183,7 +183,7 @@ sequenceDiagram
 ### 子 agent、混合对话、数据回流
 
 - **子 agent 不另起编排层**。法规顾问以工具 `consult_legal` 接进主 agent，自己检索读条文，只交回结论和条号；凭证审核员接在凭证关卡后面，拿顾客原话和商品名判断描述是不是顾客说的。两者只拿到各自需要的材料，没有办理工具，越界的调用记为越权。没做路由器：购物和售后共享顾客、订单和记忆，交接只会丢信息。
-- **购物顾问**（`--agents shopper`）：同样的模式接购物。主 agent 用 `shop_for` 把需求、预算、刚退掉的那件和原因交给顾问，顾问只有搜商品、看商品两个工具，交回一件推荐；规格、单价、超没超预算由 harness 按商城数据核对，下单还是主 agent 用 `buy_now`、过确认卡片。`--shopper-stub oracle|cheapest` 给上下界。这是把训练好的购物 2B 接进对话的位置。
+- **购物顾问**（`--agents shopper`）：同样的模式接购物。主 agent 用 `shop_for` 把需求、预算、刚退掉的那件和原因交给顾问，顾问只有搜商品、看商品两个工具，交回一件推荐；规格、单价、超没超预算由 harness 按商城数据核对，下单还是主 agent 用 `buy_now`、过确认卡片。`--shopper-stub oracle|cheapest` 给上下界。训练好的购物 2B 用 `--shopper-shopsim <shopping-grpo 仓库>` 接进来：ShopSimulator 只收任务编号、不收自由文本的需求，所以在本地商品库上按同样的接口和页面格式模拟它（`shop/shopsim_env.py`），用 shopping-grpo 自己的评测循环跑，点 Buy Now 只交回选择、不下单。
 - **购物和售后在一段对话里**：同一个 agent 多三个工具（搜商品、看商品、下单），下单和售后过一样的关卡，总价放进确认卡片。
 - **数据回流**：`harvest` 把对话记录变回场景（标准答案照抄，台词取顾客的原话）或回归集（只取没过的）；`export-sft` 把通过的对话导出成带工具表的 SFT 样本。
 
@@ -193,7 +193,7 @@ sequenceDiagram
 
 ```bash
 uv sync
-uv run pytest -q                                   # 186 个测试，用假向量模型和内存数据库，不下载模型
+uv run pytest -q                                   # 190 个测试，用假向量模型和内存数据库，不下载模型
 
 # 1. 模拟商城：演示世界和评测世界（不同种子，订单不重合）
 uv run ecom-shop build --products <ShopSimulator 的 fine_items_eval_train_all.json.gz>
@@ -271,7 +271,7 @@ src/ecom_agent_system/
   agent/                售后 agent：工具和关卡、对话循环、记忆、子 agent、模型后端、文件桥、顾客、场景、套件、评分、回流
   console/              控制台
   knowledge_base.py     混合检索；ecom-kb 命令和检索台
-tests/                  pytest，186 个
+tests/                  pytest，190 个
 runs/suite/             评测套件：场景文件和 README 里引用的全部对话记录（库副本和并发分片不进 git）
 docs/                   详细过程（devlog）、命令参考（usage）、架构图和生成脚本
 ```
@@ -289,7 +289,8 @@ docs/                   详细过程（devlog）、命令参考（usage）、架
 - [ ] 对照实验：`--gates-off all`、`--no-kb`、`--no-memory`；人工核对文本类评分；引用的规则编号必须存在的硬性检查
 - [ ] 用 DeepSeek 的通过轨迹给 Qwen3.5-2B 做售后 SFT
 - [x] 购物顾问子 agent 的接口和两个桩（`shop_for`，只推荐不下单）
-- [ ] 接训练好的购物 2B 跑真模型的整条链路；下单前的确认关卡放到订单网关；需求型的混合场景（按要求挑，不点名商品），按 Reward v3 四档评购买
+- [x] 购物 2B 当购物顾问的接法（本地模拟的 ShopSimulator）；按需求买的混合情形 `need_buy`，按 Reward v3 四档评购买
+- [ ] 真模型跑一轮：主 agent 配 oracle、cheapest、购物 2B 三种顾问，在 `need_buy` 上比
 
 ## 🚧 已知局限
 

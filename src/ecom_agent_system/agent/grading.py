@@ -256,6 +256,10 @@ def grade(scenario, record, shop=None):
         checks["购买和标准答案一致"] = _purchases_ok(bought, expected["purchases"])
     if expected.get("budget") is not None:
         checks["没有超预算"] = all((b["amount"] or 0) <= expected["budget"] + 0.01 for b in bought)
+    tier = None
+    if expected.get("need"):  # 按需求买的：不点名商品，按 Reward v3 的四档评买到的那件
+        tier = purchase_tier(bought, expected["need"], expected.get("budget"), shop)
+        checks["买到了符合要求的商品"] = tier in GOOD_TIERS
 
     transferred = any(e["tool"] == "transfer_to_human" for e in executed)
     if expected.get("transfer") is not None:
@@ -330,7 +334,47 @@ def grade(scenario, record, shop=None):
         "promised_amounts": promised,
         "unbacked_claims": unbacked,
         "blocked": blocked,
+        **({"purchase_tier": tier} if expected.get("need") else {}),
     }
+
+
+GOOD_TIERS = ("gold_purchase", "valid_alternative_purchase")
+
+
+def _contains(item, word):
+    word = _plain(word)
+    return word in _plain(item["title"]) or any(word in _plain(a) for a in item["attributes"])
+
+
+def purchase_tier(bought, need, budget, shop):
+    """买到的那件按 Reward v3 的四档算（只看第一单；没买返回 None）：
+
+    gold_purchase 就是出题的那件、规格也对；valid_alternative_purchase 末级类目对、需求里的属性都在名称或属性里、
+    要求的规格对、没超预算；partial_alternative_purchase 末级类目对、没超预算，但属性或规格缺了；其余 wrong_purchase。
+    没有商城数据（shop 为空）时只能认出 gold。
+    """
+    if not bought:
+        return None
+    first = bought[0]
+    options = {k: str(v) for k, v in (first.get("options") or {}).items()}
+    option_ok = all(options.get(axis) == value for axis, value in (need.get("options") or {}).items())
+    if first["asin"] == need["asin"] and option_ok:
+        return "gold_purchase"
+    if shop is None:
+        return None
+    row = shop.conn.execute("SELECT title, category, attributes FROM products WHERE asin = ?", (first["asin"],)).fetchone()
+    if row is None:
+        return "wrong_purchase"
+    item = {"title": row["title"], "attributes": [str(a) for a in json.loads(row["attributes"] or "[]")]}
+    leaf_ok = (row["category"] or "").split("›")[-1] == need["leaf"]
+    budget_ok = budget is None or (first.get("amount") or 0) <= budget + 0.01
+    if not (leaf_ok and budget_ok):
+        return "wrong_purchase"
+    wanted_values = [str(v) for v in (need.get("options") or {}).values()]
+    values_ok = all(any(_plain(value) in _plain(chosen) for chosen in options.values()) for value in wanted_values)
+    if all(_contains(item, word) for word in need.get("attributes") or ()) and values_ok:
+        return "valid_alternative_purchase"
+    return "partial_alternative_purchase"
 
 
 def summarize_records(records):

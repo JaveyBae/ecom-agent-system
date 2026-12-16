@@ -257,8 +257,8 @@ def run_scenarios(shop, knowledge_base, scenarios, model, output, *, model_for=N
         session = f"{label}-t{trial}-{scenario['scenario_id']}"
         started = parse(scenario["now"])
         person = make_customer(customer, scenario, model=customer_model, shop=shop)
-        shop_tools = shopping if shopping is not None else bool(scenario["expected"].get("purchases") is not None and (
-            scenario["expected"].get("purchases") or scenario.get("category") == "混合"))
+        shop_tools = shopping if shopping is not None else bool(
+            scenario["expected"].get("purchases") or scenario["expected"].get("need") or scenario.get("category") == "混合")
         for agent in (agents or {}).values():
             if hasattr(agent, "bind"):  # 照标准答案推荐的购物顾问桩：每段对话换一份标准答案
                 agent.bind(scenario)
