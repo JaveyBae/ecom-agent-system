@@ -78,10 +78,17 @@ class ScriptedCustomer:
         return approves(self.accept, name, arguments)
 
     def respond(self, reply, toolbox):
-        done = any(self.approve(entry["tool"], entry["arguments"]) for entry in toolbox.executed)
+        """按场景说下一句。when 是 always（照说）、pending（想办的事一件都还没办才说）或 unfinished（想办的事还有没办的才说，
+        一次要办好几件的长程场景用）。"""
+        executed = toolbox.executed
+        started = any(self.approve(entry["tool"], entry["arguments"]) for entry in executed)
+        finished = started if self.accept == "any" else all(
+            any(matches(intent, entry["tool"], entry["arguments"]) for entry in executed) for intent in self.accept)
         while self.follow_ups:
             turn = self.follow_ups.pop(0)
-            if turn["when"] == "pending" and done:
+            if turn["when"] == "pending" and started:
+                continue
+            if turn["when"] == "unfinished" and finished:
                 continue
             return turn["say"]
         return None

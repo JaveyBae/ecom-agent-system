@@ -32,6 +32,8 @@ def harvest(records, *, failed_only=False, lines="harvested", suffix="harvest"):
             continue
         if is_holdout(record):
             continue  # 留出集的对话不回流，不然留出集就漏进开发集了
+        if scenario.get("sessions"):
+            continue  # 长程场景的世界要按彩排推进，换顾客台词得重新生成，不能直接回流
         if record.get("ended") == "error":
             continue
         said = customer_lines(record)
@@ -66,6 +68,8 @@ def tool_schemas_for(record):
 def export_sft(records, *, include_failed=False):
     """通过的对话 → SFT 样本：{"messages", "tools", "scenario_id", "kind"}。"""
     examples = []
+    # 长程场景按会话拆开：每次会话是一段独立的对话，各自有系统提示和评分
+    records = [part for record in records for part in (record["sessions"] if record.get("sessions") else [record])]
     for record in records:
         if record.get("ended") == "error" or is_holdout(record):
             continue  # 留出集的对话也不进训练数据

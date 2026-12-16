@@ -178,6 +178,20 @@ uv run ecom-agent aftersales --db runs/suite/shop.db --scenarios runs/rsi/holdou
 
 留出集的记录不会被 `harvest`、`export-sft` 用到（输出里的 `skipped_holdout` 是跳过的条数）。详见 [runs/rsi/README.md](../runs/rsi/README.md)。
 
+## 长程场景（更难的一套）
+
+```bash
+# 从评测世界生成长程场景：三种各 20 段，避开已有套件用过的顾客
+uv run ecom-agent suite --world shop/eval.db --dir runs/long --per-kind 20 --long --seed 1 --exclude-users-of runs/suite/scenarios.json
+uv run ecom-agent split --scenarios runs/long/scenarios.json --dir runs/long/split --fraction 0.3   # 生成完马上切分冻结
+uv run ecom-agent aftersales --db runs/long/shop.db --scenarios runs/long/split/dev.json ...     # 平时只跑开发集
+```
+
+三种情形（`multi_issue` 一次处理三四张单、`saga_return_dispute` 退货维权四次会话、`saga_late_return` 延迟发货之后两到三次会话）
+见 `src/ecom_agent_system/agent/longrun.py` 开头的说明。跨会话的场景一条记录装着每次会话的记录（`sessions`），评分时每次会话
+照普通场景评，前一次没过就停；`report` 里的 `long.progress` 是平均从头连续过了几成的会话。`export-sft` 把每次会话拆成一段样本，
+`harvest` 跳过长程记录。详见 [runs/long/README.md](../runs/long/README.md)。
+
 ## 自我改进：失败诊断
 
 ```bash

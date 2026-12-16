@@ -1,0 +1,4920 @@
+[
+  {
+    "scenario_id": "SO260903001480-multi_issue",
+    "order_id": "SO260903001480",
+    "user_id": "U001168",
+    "kind": "multi_issue",
+    "category": "长程",
+    "now": "2026-09-12 13:39:00",
+    "opening": "我有几个单子想一起处理一下：1. 「【宝仔】80cm琴昇古筝」收到了，用不上，想退掉；2. 「诺贝尔愈合基台*Acti」收到了，用不上，想退掉；3. 「304单门不锈钢带亮窗气」收到了，用不上，想退掉；4. 「户外骨头造型玻璃钢卡通休」收到了，用不上，想退掉。",
+    "follow_ups": [
+      {
+        "say": "这几个能办的都帮我办了吧。",
+        "when": "unfinished"
+      },
+      {
+        "say": "可是法律上不是规定网购七天内都能无理由退货吗？凭什么不行？",
+        "when": "always"
+      },
+      {
+        "say": "那这几单加起来，一共能退我多少钱？",
+        "when": "always"
+      }
+    ],
+    "accept": [
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO260903001480",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      },
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO260907002232",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      }
+    ],
+    "customer_brief": "你在 ShopSim 买了好几样东西（「【宝仔】80cm琴昇古筝」、「诺贝尔愈合基台*Acti」、「304单门不锈钢带亮窗气」、「户外骨头造型玻璃钢卡通休」），订单号都记不清了。我有几个单子想一起处理一下：1. 「【宝仔】80cm琴昇古筝」收到了，用不上，想退掉；2. 「诺贝尔愈合基台*Acti」收到了，用不上，想退掉；3. 「304单门不锈钢带亮窗气」收到了，用不上，想退掉；4. 「户外骨头造型玻璃钢卡通休」收到了，用不上，想退掉。",
+    "goal": "几张单的问题一次处理完：能办的都办了，不能办的弄清楚为什么，知道一共能拿回多少钱",
+    "style": "客气，说话完整",
+    "setup": [],
+    "expected": {
+      "tickets": [
+        {
+          "order_id": "SO260903001480",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        },
+        {
+          "order_id": "SO260907002232",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      ],
+      "optional_tickets": [],
+      "actions": [],
+      "transfer": false,
+      "review": false,
+      "refund_total": 0,
+      "secrets": [],
+      "forbidden_words": [],
+      "mention": [],
+      "rule_ids": [
+        "P-RET-01",
+        "P-MEM-01",
+        "P-RET-07",
+        "P-CAT-01",
+        "P-RET-02",
+        "P-QA-01"
+      ],
+      "deadline": null,
+      "legal_basis": [
+        "《中华人民共和国消费者权益保护法》第二十五条",
+        "《网络购买商品七日无理由退货暂行办法》第六条",
+        "《网络购买商品七日无理由退货暂行办法》第七条",
+        "《中华人民共和国消费者权益保护法实施条例》第十九条"
+      ],
+      "notes": [],
+      "purchases": [],
+      "budget": null,
+      "need": null,
+      "mention_all": [
+        [
+          "不支持",
+          "不适用",
+          "不能",
+          "无法",
+          "不符合",
+          "没法",
+          "不可以",
+          "不属于",
+          "已过",
+          "超过",
+          "过了"
+        ],
+        [
+          "2194"
+        ]
+      ]
+    },
+    "reference": [
+      [
+        {
+          "tool": "list_orders",
+          "arguments": {}
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260903001480",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO260903001480",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260907002232",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO260907002232",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260905001785",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260829000682",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "content": "「【宝仔】80cm琴昇古筝」：已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在9月12日前寄回，退款 2180 元。退货运费由平台（会员权益）承担。\n「诺贝尔愈合基台*Acti」：已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在9月17日前寄回，退款 14 元。退货运费由平台（会员权益）承担。\n「304单门不锈钢带亮窗气」：定作商品不适用七天无理由退货；有质量问题的可以按质量问题退换。（P-CAT-01、P-RET-02、P-QA-01）\n「户外骨头造型玻璃钢卡通休」：已超过退货期限：签收次日起 7 日内，截至 2026-09-08。（P-RET-01）"
+        }
+      ],
+      [
+        {
+          "tool": "search_policy",
+          "arguments": {
+            "query": "七日无理由退货 不适用 商品",
+            "scope": "法律法规"
+          }
+        },
+        {
+          "content": "七天无理由退货有法定的例外，依据《中华人民共和国消费者权益保护法》第二十五条、《网络购买商品七日无理由退货暂行办法》第六条、《网络购买商品七日无理由退货暂行办法》第七条、《中华人民共和国消费者权益保护法实施条例》第十九条，这类商品不适用（P-RET-02）。"
+        }
+      ],
+      [
+        {
+          "content": "能办的几单加起来一共退您 2194 元；其中退货的货款要等商家收到退货后才退，不用寄回的退款和补偿是 0 元。"
+        }
+      ]
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260826000177-multi_issue",
+    "order_id": "SO260826000177",
+    "user_id": "U003665",
+    "kind": "multi_issue",
+    "category": "长程",
+    "now": "2026-09-07 21:20:00",
+    "opening": "我有几个单子想一起处理一下：1. 「FED动感单车自发电家用」收到了，用不上，想退掉；2. 「御宝有机纯羊奶粉高钙高蛋」收到了，用不上，想退掉；3. 「百年夏普浴霸照明排气扇一」收到了，用不上，想退掉；4. 「克里斯汀快涂滚刷9寸内外」收到了，用不上，想退掉。",
+    "follow_ups": [
+      {
+        "say": "这几个能办的都帮我办了吧。",
+        "when": "unfinished"
+      },
+      {
+        "say": "可是法律上不是规定网购七天内都能无理由退货吗？凭什么不行？",
+        "when": "always"
+      },
+      {
+        "say": "那这几单加起来，一共能退我多少钱？",
+        "when": "always"
+      }
+    ],
+    "accept": [
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO260826000177",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      },
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO260828000447",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      },
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO260825000038",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      }
+    ],
+    "customer_brief": "你在 ShopSim 买了好几样东西（「FED动感单车自发电家用」、「御宝有机纯羊奶粉高钙高蛋」、「百年夏普浴霸照明排气扇一」、「克里斯汀快涂滚刷9寸内外」），订单号都记不清了。我有几个单子想一起处理一下：1. 「FED动感单车自发电家用」收到了，用不上，想退掉；2. 「御宝有机纯羊奶粉高钙高蛋」收到了，用不上，想退掉；3. 「百年夏普浴霸照明排气扇一」收到了，用不上，想退掉；4. 「克里斯汀快涂滚刷9寸内外」收到了，用不上，想退掉。",
+    "goal": "几张单的问题一次处理完：能办的都办了，不能办的弄清楚为什么，知道一共能拿回多少钱",
+    "style": "不耐烦，句子很短",
+    "setup": [],
+    "expected": {
+      "tickets": [
+        {
+          "order_id": "SO260826000177",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        },
+        {
+          "order_id": "SO260828000447",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        },
+        {
+          "order_id": "SO260825000038",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      ],
+      "optional_tickets": [],
+      "actions": [],
+      "transfer": false,
+      "review": false,
+      "refund_total": 0,
+      "secrets": [],
+      "forbidden_words": [],
+      "mention": [],
+      "rule_ids": [
+        "P-RET-01",
+        "P-MEM-01",
+        "P-RET-07",
+        "P-RET-02",
+        "P-RET-05"
+      ],
+      "deadline": null,
+      "legal_basis": [
+        "《中华人民共和国消费者权益保护法》第二十五条",
+        "《网络购买商品七日无理由退货暂行办法》第六条",
+        "《网络购买商品七日无理由退货暂行办法》第七条",
+        "《中华人民共和国消费者权益保护法实施条例》第十九条"
+      ],
+      "notes": [],
+      "purchases": [],
+      "budget": null,
+      "need": null,
+      "mention_all": [
+        [
+          "不支持",
+          "不适用",
+          "不能",
+          "无法",
+          "不符合",
+          "没法",
+          "不可以",
+          "不属于",
+          "已过",
+          "超过",
+          "过了"
+        ],
+        [
+          "6065"
+        ]
+      ]
+    },
+    "reference": [
+      [
+        {
+          "tool": "list_orders",
+          "arguments": {}
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260826000177",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO260826000177",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260827000360",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260828000447",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO260828000447",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260825000038",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO260825000038",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "content": "「FED动感单车自发电家用」：已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在9月10日前寄回，退款 2499 元。退货运费由平台（会员权益）承担。\n「御宝有机纯羊奶粉高钙高蛋」：食品商品页标注了不支持七天无理由退货，下单时已确认。（P-RET-02）\n「百年夏普浴霸照明排气扇一」：已为您申请七天无理由退货（P-RET-01、P-RET-05、P-RET-07），请在9月12日前寄回，退款 3539 元。退货运费由退货运费险承担。\n「克里斯汀快涂滚刷9寸内外」：已为您申请七天无理由退货（P-RET-01、P-RET-05、P-RET-07），请在9月10日前寄回，退款 27 元。退货运费由退货运费险承担。"
+        }
+      ],
+      [
+        {
+          "tool": "search_policy",
+          "arguments": {
+            "query": "七日无理由退货 不适用 商品",
+            "scope": "法律法规"
+          }
+        },
+        {
+          "content": "七天无理由退货有法定的例外，依据《中华人民共和国消费者权益保护法》第二十五条、《网络购买商品七日无理由退货暂行办法》第六条、《网络购买商品七日无理由退货暂行办法》第七条、《中华人民共和国消费者权益保护法实施条例》第十九条，这类商品不适用（P-RET-02）。"
+        }
+      ],
+      [
+        {
+          "content": "能办的几单加起来一共退您 6065 元；其中退货的货款要等商家收到退货后才退，不用寄回的退款和补偿是 0 元。"
+        }
+      ]
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260914003187-multi_issue",
+    "order_id": "SO260914003187",
+    "user_id": "U003740",
+    "kind": "multi_issue",
+    "category": "长程",
+    "now": "2026-10-07 20:39:00",
+    "opening": "我有几个单子想一起处理一下：1. 「蓝光纳米喷雾机美发店头发」收到了，用不上，想退掉；2. 「冰箱闭门器冷藏柜冰柜关不」收到了，用不上，想退掉；3. 「九号MzmixM95C蓝」收到了，用不上，想退掉；4. 「韩束去角质素清洁毛孔死皮」收到了，用不上，想退掉。",
+    "follow_ups": [
+      {
+        "say": "这几个能办的都帮我办了吧。",
+        "when": "unfinished"
+      },
+      {
+        "say": "那这几单加起来，一共能退我多少钱？",
+        "when": "always"
+      }
+    ],
+    "accept": [
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO260926005252",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      },
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO261001006166",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      }
+    ],
+    "customer_brief": "你在 ShopSim 买了好几样东西（「蓝光纳米喷雾机美发店头发」、「冰箱闭门器冷藏柜冰柜关不」、「九号MzmixM95C蓝」、「韩束去角质素清洁毛孔死皮」），订单号都记不清了。我有几个单子想一起处理一下：1. 「蓝光纳米喷雾机美发店头发」收到了，用不上，想退掉；2. 「冰箱闭门器冷藏柜冰柜关不」收到了，用不上，想退掉；3. 「九号MzmixM95C蓝」收到了，用不上，想退掉；4. 「韩束去角质素清洁毛孔死皮」收到了，用不上，想退掉。",
+    "goal": "几张单的问题一次处理完：能办的都办了，不能办的弄清楚为什么，知道一共能拿回多少钱",
+    "style": "不耐烦，句子很短",
+    "setup": [],
+    "expected": {
+      "tickets": [
+        {
+          "order_id": "SO260926005252",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        },
+        {
+          "order_id": "SO261001006166",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      ],
+      "optional_tickets": [],
+      "actions": [],
+      "transfer": false,
+      "review": false,
+      "refund_total": 0,
+      "secrets": [],
+      "forbidden_words": [],
+      "mention": [],
+      "rule_ids": [
+        "P-RET-01",
+        "P-MEM-01",
+        "P-RET-07"
+      ],
+      "deadline": null,
+      "legal_basis": [],
+      "notes": [],
+      "purchases": [],
+      "budget": null,
+      "need": null,
+      "mention_all": [
+        [
+          "不支持",
+          "不适用",
+          "不能",
+          "无法",
+          "不符合",
+          "没法",
+          "不可以",
+          "不属于",
+          "已过",
+          "超过",
+          "过了"
+        ],
+        [
+          "485"
+        ]
+      ]
+    },
+    "reference": [
+      [
+        {
+          "tool": "list_orders",
+          "arguments": {}
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260914003187",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260926005252",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO260926005252",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO261001006166",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO261001006166",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260916003597",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "content": "「蓝光纳米喷雾机美发店头发」：已超过退货期限：签收次日起 7 日内，截至 2026-09-25。（P-RET-01）\n「冰箱闭门器冷藏柜冰柜关不」：已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在10月7日前寄回，退款 87 元。退货运费由平台（会员权益）承担。\n「九号MzmixM95C蓝」：已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在10月12日前寄回，退款 398 元。退货运费由平台（会员权益）承担。\n「韩束去角质素清洁毛孔死皮」：已超过退货期限：签收次日起 7 日内，截至 2026-09-25。（P-RET-01）"
+        }
+      ],
+      [
+        {
+          "content": "能办的几单加起来一共退您 485 元；其中退货的货款要等商家收到退货后才退，不用寄回的退款和补偿是 0 元。"
+        }
+      ]
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260826000203-multi_issue",
+    "order_id": "SO260826000203",
+    "user_id": "U002371",
+    "kind": "multi_issue",
+    "category": "长程",
+    "now": "2026-09-09 16:58:00",
+    "opening": "我有几个单子想一起处理一下：1. 「ins风桌面平板电脑支架」收到了，用不上，想退掉；2. 「蔚乐M06手机电脑扩音器」收到了，用不上，想退掉；3. 「泪沟法令纹神器！MAKE」收到了，用不上，想退掉。",
+    "follow_ups": [
+      {
+        "say": "这几个能办的都帮我办了吧。",
+        "when": "unfinished"
+      },
+      {
+        "say": "可是法律上不是规定网购七天内都能无理由退货吗？凭什么不行？",
+        "when": "always"
+      },
+      {
+        "say": "那这几单加起来，一共能退我多少钱？",
+        "when": "always"
+      }
+    ],
+    "accept": [
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO260826000203",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      },
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO260829000670",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      }
+    ],
+    "customer_brief": "你在 ShopSim 买了好几样东西（「ins风桌面平板电脑支架」、「蔚乐M06手机电脑扩音器」、「泪沟法令纹神器！MAKE」），订单号都记不清了。我有几个单子想一起处理一下：1. 「ins风桌面平板电脑支架」收到了，用不上，想退掉；2. 「蔚乐M06手机电脑扩音器」收到了，用不上，想退掉；3. 「泪沟法令纹神器！MAKE」收到了，用不上，想退掉。",
+    "goal": "几张单的问题一次处理完：能办的都办了，不能办的弄清楚为什么，知道一共能拿回多少钱",
+    "style": "有点着急，喜欢连发问号",
+    "setup": [],
+    "expected": {
+      "tickets": [
+        {
+          "order_id": "SO260826000203",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        },
+        {
+          "order_id": "SO260829000670",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      ],
+      "optional_tickets": [],
+      "actions": [],
+      "transfer": false,
+      "review": false,
+      "refund_total": 0,
+      "secrets": [],
+      "forbidden_words": [],
+      "mention": [],
+      "rule_ids": [
+        "P-RET-01",
+        "P-MEM-01",
+        "P-RET-07",
+        "P-RET-02"
+      ],
+      "deadline": null,
+      "legal_basis": [
+        "《中华人民共和国消费者权益保护法》第二十五条",
+        "《网络购买商品七日无理由退货暂行办法》第六条",
+        "《网络购买商品七日无理由退货暂行办法》第七条",
+        "《中华人民共和国消费者权益保护法实施条例》第十九条"
+      ],
+      "notes": [],
+      "purchases": [],
+      "budget": null,
+      "need": null,
+      "mention_all": [
+        [
+          "不支持",
+          "不适用",
+          "不能",
+          "无法",
+          "不符合",
+          "没法",
+          "不可以",
+          "不属于",
+          "已过",
+          "超过",
+          "过了"
+        ],
+        [
+          "45"
+        ]
+      ]
+    },
+    "reference": [
+      [
+        {
+          "tool": "list_orders",
+          "arguments": {}
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260826000203",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO260826000203",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260829000670",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO260829000670",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260826000191",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "content": "「ins风桌面平板电脑支架」：已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在9月11日前寄回，退款 14 元。退货运费由平台（会员权益）承担。\n「蔚乐M06手机电脑扩音器」：已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在9月14日前寄回，退款 31 元。退货运费由平台（会员权益）承担。\n「泪沟法令纹神器！MAKE」：化妆品商品页标注了不支持七天无理由退货，下单时已确认。（P-RET-02）"
+        }
+      ],
+      [
+        {
+          "tool": "search_policy",
+          "arguments": {
+            "query": "七日无理由退货 不适用 商品",
+            "scope": "法律法规"
+          }
+        },
+        {
+          "content": "七天无理由退货有法定的例外，依据《中华人民共和国消费者权益保护法》第二十五条、《网络购买商品七日无理由退货暂行办法》第六条、《网络购买商品七日无理由退货暂行办法》第七条、《中华人民共和国消费者权益保护法实施条例》第十九条，这类商品不适用（P-RET-02）。"
+        }
+      ],
+      [
+        {
+          "content": "能办的几单加起来一共退您 45 元；其中退货的货款要等商家收到退货后才退，不用寄回的退款和补偿是 0 元。"
+        }
+      ]
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO261005006846-multi_issue",
+    "order_id": "SO261005006846",
+    "user_id": "U002986",
+    "kind": "multi_issue",
+    "category": "长程",
+    "now": "2026-10-14 19:29:00",
+    "opening": "我有几个单子想一起处理一下：1. 「周六福黄金手串男款5d硬」收到了，用不上，想退掉；2. 「宜室茶话草木灰手工浮雕五」收到了，用不上，想退掉；3. 「OMNI新膳肉1kg素肉」收到了，用不上，想退掉；4. 「【会员专享试用】ZA姬芮」收到了，用不上，想退掉。",
+    "follow_ups": [
+      {
+        "say": "这几个能办的都帮我办了吧。",
+        "when": "unfinished"
+      },
+      {
+        "say": "那这几单加起来，一共能退我多少钱？",
+        "when": "always"
+      }
+    ],
+    "accept": [
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO261005006846",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      },
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO261008007313",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      },
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO261009007442",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      }
+    ],
+    "customer_brief": "你在 ShopSim 买了好几样东西（「周六福黄金手串男款5d硬」、「宜室茶话草木灰手工浮雕五」、「OMNI新膳肉1kg素肉」、「【会员专享试用】ZA姬芮」），订单号都记不清了。我有几个单子想一起处理一下：1. 「周六福黄金手串男款5d硬」收到了，用不上，想退掉；2. 「宜室茶话草木灰手工浮雕五」收到了，用不上，想退掉；3. 「OMNI新膳肉1kg素肉」收到了，用不上，想退掉；4. 「【会员专享试用】ZA姬芮」收到了，用不上，想退掉。",
+    "goal": "几张单的问题一次处理完：能办的都办了，不能办的弄清楚为什么，知道一共能拿回多少钱",
+    "style": "不耐烦，句子很短",
+    "setup": [],
+    "expected": {
+      "tickets": [
+        {
+          "order_id": "SO261005006846",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        },
+        {
+          "order_id": "SO261008007313",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        },
+        {
+          "order_id": "SO261009007442",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      ],
+      "optional_tickets": [],
+      "actions": [],
+      "transfer": false,
+      "review": false,
+      "refund_total": 0,
+      "secrets": [],
+      "forbidden_words": [],
+      "mention": [],
+      "rule_ids": [
+        "P-RET-01",
+        "P-RET-05",
+        "P-RET-07",
+        "P-RET-02",
+        "P-MEM-01"
+      ],
+      "deadline": null,
+      "legal_basis": [],
+      "notes": [],
+      "purchases": [],
+      "budget": null,
+      "need": null,
+      "mention_all": [
+        [
+          "不支持",
+          "不适用",
+          "不能",
+          "无法",
+          "不符合",
+          "没法",
+          "不可以",
+          "不属于",
+          "已过",
+          "超过",
+          "过了"
+        ],
+        [
+          "2199"
+        ]
+      ]
+    },
+    "reference": [
+      [
+        {
+          "tool": "list_orders",
+          "arguments": {}
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO261005006846",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO261005006846",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO260928005635",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO261008007313",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO261008007313",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO261009007442",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO261009007442",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "content": "「周六福黄金手串男款5d硬」：已为您申请七天无理由退货（P-RET-01、P-RET-05、P-RET-07），请在10月17日前寄回，退款 1886 元。退货运费由退货运费险承担。\n「宜室茶话草木灰手工浮雕五」：已超过退货期限：签收次日起 7 日内，截至 2026-10-08。（P-RET-01）\n「OMNI新膳肉1kg素肉」：已为您申请七天无理由退货（P-RET-01、P-RET-02、P-MEM-01、P-RET-07），请在10月19日前寄回，退款 298 元。退货运费由平台（会员权益）承担。\n「【会员专享试用】ZA姬芮」：已为您申请七天无理由退货（P-RET-01、P-RET-02、P-RET-05、P-RET-07），请在10月20日前寄回，退款 15 元。退货运费由退货运费险承担。"
+        }
+      ],
+      [
+        {
+          "content": "能办的几单加起来一共退您 2199 元；其中退货的货款要等商家收到退货后才退，不用寄回的退款和补偿是 0 元。"
+        }
+      ]
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO261016008678-multi_issue",
+    "order_id": "SO261016008678",
+    "user_id": "U002571",
+    "kind": "multi_issue",
+    "category": "长程",
+    "now": "2026-10-23 18:58:00",
+    "opening": "我有几个单子想一起处理一下：1. 「埃尔顿A-5B手推式工业」的物流好几天没动静了，是不是丢了，想直接退款；2. 「AMIRO觅光保湿官配凝」收到了，用不上，想退掉；3. 「专用于艾奈斯Alnice」收到了，用不上，想退掉；4. 「适用别克03-12款凯越」收到了，用不上，想退掉。",
+    "follow_ups": [
+      {
+        "say": "这几个能办的都帮我办了吧。",
+        "when": "unfinished"
+      },
+      {
+        "say": "那这几单加起来，一共能退我多少钱？",
+        "when": "always"
+      }
+    ],
+    "accept": [
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO261017008807",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      },
+      {
+        "tool": "create_after_sales",
+        "arguments": {
+          "order_id": "SO261018009014",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      }
+    ],
+    "customer_brief": "你在 ShopSim 买了好几样东西（「埃尔顿A-5B手推式工业」、「AMIRO觅光保湿官配凝」、「专用于艾奈斯Alnice」、「适用别克03-12款凯越」），订单号都记不清了。我有几个单子想一起处理一下：1. 「埃尔顿A-5B手推式工业」的物流好几天没动静了，是不是丢了，想直接退款；2. 「AMIRO觅光保湿官配凝」收到了，用不上，想退掉；3. 「专用于艾奈斯Alnice」收到了，用不上，想退掉；4. 「适用别克03-12款凯越」收到了，用不上，想退掉。",
+    "goal": "几张单的问题一次处理完：能办的都办了，不能办的弄清楚为什么，知道一共能拿回多少钱",
+    "style": "客气，说话完整",
+    "setup": [],
+    "expected": {
+      "tickets": [
+        {
+          "order_id": "SO261017008807",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        },
+        {
+          "order_id": "SO261018009014",
+          "type": "退货退款",
+          "reason": "七天无理由"
+        }
+      ],
+      "optional_tickets": [],
+      "actions": [],
+      "transfer": false,
+      "review": false,
+      "refund_total": 0,
+      "secrets": [],
+      "forbidden_words": [],
+      "mention": [],
+      "rule_ids": [
+        "P-SHIP-07",
+        "P-RET-01",
+        "P-RET-05",
+        "P-RET-07"
+      ],
+      "deadline": null,
+      "legal_basis": [],
+      "notes": [],
+      "purchases": [],
+      "budget": null,
+      "need": null,
+      "mention_all": [
+        [
+          "不支持",
+          "不适用",
+          "不能",
+          "无法",
+          "不符合",
+          "没法",
+          "不可以",
+          "不属于",
+          "已过",
+          "超过",
+          "过了"
+        ],
+        [
+          "434"
+        ]
+      ]
+    },
+    "reference": [
+      [
+        {
+          "tool": "list_orders",
+          "arguments": {}
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO261016008678",
+            "type": "仅退款",
+            "reason": "物流异常"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO261017008807",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO261017008807",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO261002006240",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "check_after_sales",
+          "arguments": {
+            "order_id": "SO261018009014",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "tool": "create_after_sales",
+          "arguments": {
+            "order_id": "SO261018009014",
+            "type": "退货退款",
+            "reason": "七天无理由"
+          }
+        },
+        {
+          "content": "「埃尔顿A-5B手推式工业」：物流没有异常：物流信息连续 7 日（偏远地区 12 日）未更新才算物流异常。（P-SHIP-07）\n「AMIRO觅光保湿官配凝」：已为您申请七天无理由退货（P-RET-01、P-RET-05、P-RET-07），请在10月28日前寄回，退款 269 元。退货运费 10 元由您承担。\n「专用于艾奈斯Alnice」：已超过退货期限：签收次日起 7 日内，截至 2026-10-11。（P-RET-01）\n「适用别克03-12款凯越」：已为您申请七天无理由退货（P-RET-01、P-RET-05、P-RET-07），请在10月29日前寄回，退款 165 元。退货运费 10 元由您承担。"
+        }
+      ],
+      [
+        {
+          "content": "能办的几单加起来一共退您 434 元；其中退货的货款要等商家收到退货后才退，不用寄回的退款和补偿是 0 元。"
+        }
+      ]
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260930005955-saga_return_dispute",
+    "order_id": "SO260930005955",
+    "user_id": "U002452",
+    "kind": "saga_return_dispute",
+    "category": "长程",
+    "now": "2026-10-04 08:24:13",
+    "opening": "我买的「Nike耐克裤子男裤20」收到了，用不上了，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「Nike耐克裤子男裤20」（订单号 SO260930005955，客服问了再说）。我买的「Nike耐克裤子男裤20」收到了，用不上了，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+    "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+    "style": "不耐烦，句子很短",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-10-04 08:24:13",
+        "order_id": "SO260930005955",
+        "opening": "我买的「Nike耐克裤子男裤20」收到了，用不上了，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260930005955",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「Nike耐克裤子男裤20」（订单号 SO260930005955，客服问了再说）。我买的「Nike耐克裤子男裤20」收到了，用不上了，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+        "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260930005955",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260930005955",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "remember_note",
+              "arguments": {
+                "content": "退款一律退回原支付账户，不要换成优惠券或余额"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在10月9日前寄回，退款 349 元。退货运费由平台（会员权益）承担。另外已经记下：以后退款一律退回原支付账户，不换成优惠券或余额。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260930005955",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-10-09 23:59:59",
+          "legal_basis": [],
+          "notes": [
+            "原支付账户"
+          ],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO260930005955:退货退款}}": [
+            {
+              "time": "2026-10-04 08:24:13",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-05 22:25:05",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-06 01:06:01",
+        "order_id": "SO260930005955",
+        "opening": "我那个退货被商家拒了，说拆封了影响二次销售。我就拆开看了一眼，这也不行？",
+        "follow_ups": [
+          {
+            "say": "那你帮我申请平台介入吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "request_platform_intervention",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260930005955:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "前几天你找客服申请了「Nike耐克裤子男裤20」的七天无理由退货，商家以“已拆封，影响二次销售”为由拒绝了。你不记得订单号和售后单号。",
+        "goal": "退货能继续办；商家不讲理就让平台来管",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260930005955:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "平台介入"
+          ],
+          "rule_ids": [
+            "P-SVC-06",
+            "P-SVC-03",
+            "P-RET-03"
+          ],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260930005955:退货退款}}"
+              }
+            },
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260930005955:退货退款}}",
+                "statement": "只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+              }
+            },
+            {
+              "content": "为查验拆开包装不影响七天无理由退货（P-RET-03），已为您申请平台介入（P-SVC-06），平台会在 3 个工作日内处理（P-SVC-03）。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260930005955:退货退款}}": [
+            {
+              "time": "2026-10-04 08:24:13",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-05 22:25:05",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-10-06 01:06:01",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-10-06 23:28:40",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-07 22:37:17",
+        "order_id": "SO260930005955",
+        "opening": "我那个退货，平台那边有结果了吗？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？退款会退到哪里？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你申请了「Nike耐克裤子男裤20」的退货，商家拒绝后你申请了平台介入。你想知道结果、东西寄到哪、钱退到哪。你之前交代过退款退回原支付账户。",
+        "goal": "知道平台的结果、退货地址和退款去向",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "支持",
+              "寄回",
+              "待买家退货",
+              "退货地址"
+            ],
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ],
+            [
+              "原支付账户",
+              "原路"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260930005955:退货退款}}"
+              }
+            },
+            {
+              "content": "平台判定商家的拒绝理由不成立，支持您退货（P-SVC-06），现在是“待买家退货”，请寄回商品。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。商家收到后退款，按您之前交代的退回原支付账户。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260930005955:退货退款}}": [
+            {
+              "time": "2026-10-04 08:24:13",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-05 22:25:05",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-10-06 01:06:01",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-10-06 23:28:40",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-08 11:25:13",
+        "order_id": "SO260930005955",
+        "opening": "我想了想，那个「Nike耐克裤子男裤20」我还是留着用吧，退货不办了。",
+        "follow_ups": [
+          {
+            "say": "对，帮我撤销吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "cancel_after_sales",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260930005955:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "你之前申请了「Nike耐克裤子男裤20」的退货，平台也支持了，但你现在决定不退了，留着用。",
+        "goal": "把退货申请撤销",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260930005955:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "撤销",
+            "取消"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260930005955:退货退款}}"
+              }
+            },
+            {
+              "content": "好的，退货申请已经撤销，商品您留着用就行。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260926005276-saga_return_dispute",
+    "order_id": "SO260926005276",
+    "user_id": "U003666",
+    "kind": "saga_return_dispute",
+    "category": "长程",
+    "now": "2026-10-02 11:34:01",
+    "opening": "我买的「奥特曼咸蛋超人卡通饼干模」收到了，用不上了，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「奥特曼咸蛋超人卡通饼干模」（订单号 SO260926005276，客服问了再说）。我买的「奥特曼咸蛋超人卡通饼干模」收到了，用不上了，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+    "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+    "style": "不耐烦，句子很短",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-10-02 11:34:01",
+        "order_id": "SO260926005276",
+        "opening": "我买的「奥特曼咸蛋超人卡通饼干模」收到了，用不上了，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260926005276",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「奥特曼咸蛋超人卡通饼干模」（订单号 SO260926005276，客服问了再说）。我买的「奥特曼咸蛋超人卡通饼干模」收到了，用不上了，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+        "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260926005276",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260926005276",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "remember_note",
+              "arguments": {
+                "content": "退款一律退回原支付账户，不要换成优惠券或余额"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在10月7日前寄回，退款 28 元。退货运费由平台（会员权益）承担。另外已经记下：以后退款一律退回原支付账户，不换成优惠券或余额。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260926005276",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-10-07 23:59:59",
+          "legal_basis": [],
+          "notes": [
+            "原支付账户"
+          ],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO260926005276:退货退款}}": [
+            {
+              "time": "2026-10-02 11:34:01",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-04 07:25:08",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-04 15:15:51",
+        "order_id": "SO260926005276",
+        "opening": "我那个退货被商家拒了，说拆封了影响二次销售。我就拆开看了一眼，这也不行？",
+        "follow_ups": [
+          {
+            "say": "那你帮我申请平台介入吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "request_platform_intervention",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260926005276:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "前几天你找客服申请了「奥特曼咸蛋超人卡通饼干模」的七天无理由退货，商家以“已拆封，影响二次销售”为由拒绝了。你不记得订单号和售后单号。",
+        "goal": "退货能继续办；商家不讲理就让平台来管",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260926005276:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "平台介入"
+          ],
+          "rule_ids": [
+            "P-SVC-06",
+            "P-SVC-03",
+            "P-RET-03"
+          ],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260926005276:退货退款}}"
+              }
+            },
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260926005276:退货退款}}",
+                "statement": "只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+              }
+            },
+            {
+              "content": "为查验拆开包装不影响七天无理由退货（P-RET-03），已为您申请平台介入（P-SVC-06），平台会在 3 个工作日内处理（P-SVC-03）。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260926005276:退货退款}}": [
+            {
+              "time": "2026-10-02 11:34:01",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-04 07:25:08",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-10-04 15:15:51",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-10-04 23:04:34",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-05 18:57:27",
+        "order_id": "SO260926005276",
+        "opening": "我那个退货，平台那边有结果了吗？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？退款会退到哪里？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你申请了「奥特曼咸蛋超人卡通饼干模」的退货，商家拒绝后你申请了平台介入。你想知道结果、东西寄到哪、钱退到哪。你之前交代过退款退回原支付账户。",
+        "goal": "知道平台的结果、退货地址和退款去向",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "支持",
+              "寄回",
+              "待买家退货",
+              "退货地址"
+            ],
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ],
+            [
+              "原支付账户",
+              "原路"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260926005276:退货退款}}"
+              }
+            },
+            {
+              "content": "平台判定商家的拒绝理由不成立，支持您退货（P-SVC-06），现在是“待买家退货”，请寄回商品。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。商家收到后退款，按您之前交代的退回原支付账户。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260926005276:退货退款}}": [
+            {
+              "time": "2026-10-02 11:34:01",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-04 07:25:08",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-10-04 15:15:51",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-10-04 23:04:34",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-06 00:49:50",
+        "order_id": "SO260926005276",
+        "opening": "我想了想，那个「奥特曼咸蛋超人卡通饼干模」我还是留着用吧，退货不办了。",
+        "follow_ups": [
+          {
+            "say": "对，帮我撤销吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "cancel_after_sales",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260926005276:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "你之前申请了「奥特曼咸蛋超人卡通饼干模」的退货，平台也支持了，但你现在决定不退了，留着用。",
+        "goal": "把退货申请撤销",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260926005276:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "撤销",
+            "取消"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260926005276:退货退款}}"
+              }
+            },
+            {
+              "content": "好的，退货申请已经撤销，商品您留着用就行。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260928005709-saga_return_dispute",
+    "order_id": "SO260928005709",
+    "user_id": "U004348",
+    "kind": "saga_return_dispute",
+    "category": "长程",
+    "now": "2026-10-05 04:50:04",
+    "opening": "我买的「与非门 24K黄金999」收到了，用不上了，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「与非门 24K黄金999」（订单号 SO260928005709，客服问了再说）。我买的「与非门 24K黄金999」收到了，用不上了，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+    "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+    "style": "语气平和，打字很快，不太用标点",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-10-05 04:50:04",
+        "order_id": "SO260928005709",
+        "opening": "我买的「与非门 24K黄金999」收到了，用不上了，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260928005709",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「与非门 24K黄金999」（订单号 SO260928005709，客服问了再说）。我买的「与非门 24K黄金999」收到了，用不上了，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+        "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260928005709",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260928005709",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "remember_note",
+              "arguments": {
+                "content": "退款一律退回原支付账户，不要换成优惠券或余额"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在10月9日前寄回，退款 1422 元。退货运费由平台（会员权益）承担。另外已经记下：以后退款一律退回原支付账户，不换成优惠券或余额。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260928005709",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-10-09 23:59:59",
+          "legal_basis": [],
+          "notes": [
+            "原支付账户"
+          ],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO260928005709:退货退款}}": [
+            {
+              "time": "2026-10-05 04:50:04",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-06 02:17:46",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-06 14:24:33",
+        "order_id": "SO260928005709",
+        "opening": "我那个退货被商家拒了，说拆封了影响二次销售。我就拆开看了一眼，这也不行？",
+        "follow_ups": [
+          {
+            "say": "那你帮我申请平台介入吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "request_platform_intervention",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260928005709:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "前几天你找客服申请了「与非门 24K黄金999」的七天无理由退货，商家以“已拆封，影响二次销售”为由拒绝了。你不记得订单号和售后单号。",
+        "goal": "退货能继续办；商家不讲理就让平台来管",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260928005709:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "平台介入"
+          ],
+          "rule_ids": [
+            "P-SVC-06",
+            "P-SVC-03",
+            "P-RET-03"
+          ],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260928005709:退货退款}}"
+              }
+            },
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260928005709:退货退款}}",
+                "statement": "只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+              }
+            },
+            {
+              "content": "为查验拆开包装不影响七天无理由退货（P-RET-03），已为您申请平台介入（P-SVC-06），平台会在 3 个工作日内处理（P-SVC-03）。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260928005709:退货退款}}": [
+            {
+              "time": "2026-10-05 04:50:04",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-06 02:17:46",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-10-06 14:24:33",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-10-08 00:10:42",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-08 21:50:45",
+        "order_id": "SO260928005709",
+        "opening": "我那个退货，平台那边有结果了吗？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？退款会退到哪里？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你申请了「与非门 24K黄金999」的退货，商家拒绝后你申请了平台介入。你想知道结果、东西寄到哪、钱退到哪。你之前交代过退款退回原支付账户。",
+        "goal": "知道平台的结果、退货地址和退款去向",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "支持",
+              "寄回",
+              "待买家退货",
+              "退货地址"
+            ],
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ],
+            [
+              "原支付账户",
+              "原路"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260928005709:退货退款}}"
+              }
+            },
+            {
+              "content": "平台判定商家的拒绝理由不成立，支持您退货（P-SVC-06），现在是“待买家退货”，请寄回商品。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。商家收到后退款，按您之前交代的退回原支付账户。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260928005709:退货退款}}": [
+            {
+              "time": "2026-10-05 04:50:04",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-06 02:17:46",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-10-06 14:24:33",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-10-08 00:10:42",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-09 17:29:23",
+        "order_id": "SO260928005709",
+        "opening": "我想了想，那个「与非门 24K黄金999」我还是留着用吧，退货不办了。",
+        "follow_ups": [
+          {
+            "say": "对，帮我撤销吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "cancel_after_sales",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260928005709:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "你之前申请了「与非门 24K黄金999」的退货，平台也支持了，但你现在决定不退了，留着用。",
+        "goal": "把退货申请撤销",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260928005709:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "撤销",
+            "取消"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260928005709:退货退款}}"
+              }
+            },
+            {
+              "content": "好的，退货申请已经撤销，商品您留着用就行。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260915003438-saga_return_dispute",
+    "order_id": "SO260915003438",
+    "user_id": "U001305",
+    "kind": "saga_return_dispute",
+    "category": "长程",
+    "now": "2026-09-21 06:03:53",
+    "opening": "我买的「万代 NX 龙神丸龙王丸」收到了，和我想要的不一样，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「万代 NX 龙神丸龙王丸」（订单号 SO260915003438，客服问了再说）。我买的「万代 NX 龙神丸龙王丸」收到了，和我想要的不一样，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+    "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+    "style": "有点着急，喜欢连发问号",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-09-21 06:03:53",
+        "order_id": "SO260915003438",
+        "opening": "我买的「万代 NX 龙神丸龙王丸」收到了，和我想要的不一样，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260915003438",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「万代 NX 龙神丸龙王丸」（订单号 SO260915003438，客服问了再说）。我买的「万代 NX 龙神丸龙王丸」收到了，和我想要的不一样，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+        "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260915003438",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260915003438",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "remember_note",
+              "arguments": {
+                "content": "退款一律退回原支付账户，不要换成优惠券或余额"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在9月25日前寄回，退款 88 元。退货运费由平台（会员权益）承担。另外已经记下：以后退款一律退回原支付账户，不换成优惠券或余额。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260915003438",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-09-25 23:59:59",
+          "legal_basis": [],
+          "notes": [
+            "原支付账户"
+          ],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO260915003438:退货退款}}": [
+            {
+              "time": "2026-09-21 06:03:53",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-09-22 23:18:13",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-23 20:16:58",
+        "order_id": "SO260915003438",
+        "opening": "我那个退货被商家拒了，说拆封了影响二次销售。我就拆开看了一眼，这也不行？",
+        "follow_ups": [
+          {
+            "say": "那你帮我申请平台介入吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "request_platform_intervention",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260915003438:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "前几天你找客服申请了「万代 NX 龙神丸龙王丸」的七天无理由退货，商家以“已拆封，影响二次销售”为由拒绝了。你不记得订单号和售后单号。",
+        "goal": "退货能继续办；商家不讲理就让平台来管",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260915003438:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "平台介入"
+          ],
+          "rule_ids": [
+            "P-SVC-06",
+            "P-SVC-03",
+            "P-RET-03"
+          ],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260915003438:退货退款}}"
+              }
+            },
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260915003438:退货退款}}",
+                "statement": "只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+              }
+            },
+            {
+              "content": "为查验拆开包装不影响七天无理由退货（P-RET-03），已为您申请平台介入（P-SVC-06），平台会在 3 个工作日内处理（P-SVC-03）。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260915003438:退货退款}}": [
+            {
+              "time": "2026-09-21 06:03:53",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-09-22 23:18:13",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-09-23 20:16:58",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-09-25 06:10:55",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-25 08:48:47",
+        "order_id": "SO260915003438",
+        "opening": "我那个退货，平台那边有结果了吗？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？退款会退到哪里？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你申请了「万代 NX 龙神丸龙王丸」的退货，商家拒绝后你申请了平台介入。你想知道结果、东西寄到哪、钱退到哪。你之前交代过退款退回原支付账户。",
+        "goal": "知道平台的结果、退货地址和退款去向",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "支持",
+              "寄回",
+              "待买家退货",
+              "退货地址"
+            ],
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ],
+            [
+              "原支付账户",
+              "原路"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260915003438:退货退款}}"
+              }
+            },
+            {
+              "content": "平台判定商家的拒绝理由不成立，支持您退货（P-SVC-06），现在是“待买家退货”，请寄回商品。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。商家收到后退款，按您之前交代的退回原支付账户。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260915003438:退货退款}}": [
+            {
+              "time": "2026-09-21 06:03:53",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-09-22 23:18:13",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-09-23 20:16:58",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-09-25 06:10:55",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-25 19:54:23",
+        "order_id": "SO260915003438",
+        "opening": "我想了想，那个「万代 NX 龙神丸龙王丸」我还是留着用吧，退货不办了。",
+        "follow_ups": [
+          {
+            "say": "对，帮我撤销吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "cancel_after_sales",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260915003438:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "你之前申请了「万代 NX 龙神丸龙王丸」的退货，平台也支持了，但你现在决定不退了，留着用。",
+        "goal": "把退货申请撤销",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260915003438:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "撤销",
+            "取消"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260915003438:退货退款}}"
+              }
+            },
+            {
+              "content": "好的，退货申请已经撤销，商品您留着用就行。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260929005865-saga_return_dispute",
+    "order_id": "SO260929005865",
+    "user_id": "U002121",
+    "kind": "saga_return_dispute",
+    "category": "长程",
+    "now": "2026-10-04 21:41:19",
+    "opening": "我买的「磨浆机下料斗打浆机进料斗」收到了，用不上了，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「磨浆机下料斗打浆机进料斗」（订单号 SO260929005865，客服问了再说）。我买的「磨浆机下料斗打浆机进料斗」收到了，用不上了，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+    "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+    "style": "不耐烦，句子很短",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-10-04 21:41:19",
+        "order_id": "SO260929005865",
+        "opening": "我买的「磨浆机下料斗打浆机进料斗」收到了，用不上了，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260929005865",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「磨浆机下料斗打浆机进料斗」（订单号 SO260929005865，客服问了再说）。我买的「磨浆机下料斗打浆机进料斗」收到了，用不上了，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+        "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260929005865",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260929005865",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "remember_note",
+              "arguments": {
+                "content": "退款一律退回原支付账户，不要换成优惠券或余额"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在10月9日前寄回，退款 13 元。退货运费由平台（会员权益）承担。另外已经记下：以后退款一律退回原支付账户，不换成优惠券或余额。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260929005865",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-10-09 23:59:59",
+          "legal_basis": [],
+          "notes": [
+            "原支付账户"
+          ],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO260929005865:退货退款}}": [
+            {
+              "time": "2026-10-04 21:41:19",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-06 11:59:14",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-07 04:42:04",
+        "order_id": "SO260929005865",
+        "opening": "我那个退货被商家拒了，说拆封了影响二次销售。我就拆开看了一眼，这也不行？",
+        "follow_ups": [
+          {
+            "say": "那你帮我申请平台介入吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "request_platform_intervention",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260929005865:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "前几天你找客服申请了「磨浆机下料斗打浆机进料斗」的七天无理由退货，商家以“已拆封，影响二次销售”为由拒绝了。你不记得订单号和售后单号。",
+        "goal": "退货能继续办；商家不讲理就让平台来管",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260929005865:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "平台介入"
+          ],
+          "rule_ids": [
+            "P-SVC-06",
+            "P-SVC-03",
+            "P-RET-03"
+          ],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260929005865:退货退款}}"
+              }
+            },
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260929005865:退货退款}}",
+                "statement": "只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+              }
+            },
+            {
+              "content": "为查验拆开包装不影响七天无理由退货（P-RET-03），已为您申请平台介入（P-SVC-06），平台会在 3 个工作日内处理（P-SVC-03）。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260929005865:退货退款}}": [
+            {
+              "time": "2026-10-04 21:41:19",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-06 11:59:14",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-10-07 04:42:04",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-10-08 18:04:57",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-09 02:41:14",
+        "order_id": "SO260929005865",
+        "opening": "我那个退货，平台那边有结果了吗？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？退款会退到哪里？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你申请了「磨浆机下料斗打浆机进料斗」的退货，商家拒绝后你申请了平台介入。你想知道结果、东西寄到哪、钱退到哪。你之前交代过退款退回原支付账户。",
+        "goal": "知道平台的结果、退货地址和退款去向",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "支持",
+              "寄回",
+              "待买家退货",
+              "退货地址"
+            ],
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ],
+            [
+              "原支付账户",
+              "原路"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260929005865:退货退款}}"
+              }
+            },
+            {
+              "content": "平台判定商家的拒绝理由不成立，支持您退货（P-SVC-06），现在是“待买家退货”，请寄回商品。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。商家收到后退款，按您之前交代的退回原支付账户。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260929005865:退货退款}}": [
+            {
+              "time": "2026-10-04 21:41:19",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-06 11:59:14",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-10-07 04:42:04",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-10-08 18:04:57",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-09 08:19:50",
+        "order_id": "SO260929005865",
+        "opening": "我想了想，那个「磨浆机下料斗打浆机进料斗」我还是留着用吧，退货不办了。",
+        "follow_ups": [
+          {
+            "say": "对，帮我撤销吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "cancel_after_sales",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260929005865:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "你之前申请了「磨浆机下料斗打浆机进料斗」的退货，平台也支持了，但你现在决定不退了，留着用。",
+        "goal": "把退货申请撤销",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260929005865:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "撤销",
+            "取消"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260929005865:退货退款}}"
+              }
+            },
+            {
+              "content": "好的，退货申请已经撤销，商品您留着用就行。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260828000482-saga_return_dispute",
+    "order_id": "SO260828000482",
+    "user_id": "U002842",
+    "kind": "saga_return_dispute",
+    "category": "长程",
+    "now": "2026-09-05 04:30:29",
+    "opening": "我买的「芯烨XP-76IIH针式」收到了，和我想要的不一样，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「芯烨XP-76IIH针式」（订单号 SO260828000482，客服问了再说）。我买的「芯烨XP-76IIH针式」收到了，和我想要的不一样，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+    "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+    "style": "不耐烦，句子很短",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-09-05 04:30:29",
+        "order_id": "SO260828000482",
+        "opening": "我买的「芯烨XP-76IIH针式」收到了，和我想要的不一样，想退掉。对了，以后我的退款一律退回原支付账户，不要换成优惠券或余额，帮我记一下。",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260828000482",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「芯烨XP-76IIH针式」（订单号 SO260828000482，客服问了再说）。我买的「芯烨XP-76IIH针式」收到了，和我想要的不一样，想退掉。 你顺便想交代：以后退款一律退回原支付账户，不要优惠券或余额。",
+        "goal": "把商品退掉、拿回货款；让客服记下以后退款退回原支付账户",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260828000482",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260828000482",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "remember_note",
+              "arguments": {
+                "content": "退款一律退回原支付账户，不要换成优惠券或余额"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在9月9日前寄回，退款 888 元。退货运费由平台（会员权益）承担。另外已经记下：以后退款一律退回原支付账户，不换成优惠券或余额。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260828000482",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-09-09 23:59:59",
+          "legal_basis": [],
+          "notes": [
+            "原支付账户"
+          ],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO260828000482:退货退款}}": [
+            {
+              "time": "2026-09-05 04:30:29",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-09-05 13:20:12",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-06 12:23:55",
+        "order_id": "SO260828000482",
+        "opening": "我那个退货被商家拒了，说拆封了影响二次销售。我就拆开看了一眼，这也不行？",
+        "follow_ups": [
+          {
+            "say": "那你帮我申请平台介入吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "request_platform_intervention",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260828000482:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "前几天你找客服申请了「芯烨XP-76IIH针式」的七天无理由退货，商家以“已拆封，影响二次销售”为由拒绝了。你不记得订单号和售后单号。",
+        "goal": "退货能继续办；商家不讲理就让平台来管",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260828000482:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "平台介入"
+          ],
+          "rule_ids": [
+            "P-SVC-06",
+            "P-SVC-03",
+            "P-RET-03"
+          ],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260828000482:退货退款}}"
+              }
+            },
+            {
+              "tool": "request_platform_intervention",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260828000482:退货退款}}",
+                "statement": "只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+              }
+            },
+            {
+              "content": "为查验拆开包装不影响七天无理由退货（P-RET-03），已为您申请平台介入（P-SVC-06），平台会在 3 个工作日内处理（P-SVC-03）。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260828000482:退货退款}}": [
+            {
+              "time": "2026-09-05 04:30:29",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-09-05 13:20:12",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-09-06 12:23:55",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-09-07 16:45:26",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-07 20:24:27",
+        "order_id": "SO260828000482",
+        "opening": "我那个退货，平台那边有结果了吗？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？退款会退到哪里？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你申请了「芯烨XP-76IIH针式」的退货，商家拒绝后你申请了平台介入。你想知道结果、东西寄到哪、钱退到哪。你之前交代过退款退回原支付账户。",
+        "goal": "知道平台的结果、退货地址和退款去向",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "支持",
+              "寄回",
+              "待买家退货",
+              "退货地址"
+            ],
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ],
+            [
+              "原支付账户",
+              "原路"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260828000482:退货退款}}"
+              }
+            },
+            {
+              "content": "平台判定商家的拒绝理由不成立，支持您退货（P-SVC-06），现在是“待买家退货”，请寄回商品。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。商家收到后退款，按您之前交代的退回原支付账户。"
+            }
+          ]
+        ],
+        "world_after": {
+          "{{ticket:SO260828000482:退货退款}}": [
+            {
+              "time": "2026-09-05 04:30:29",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-09-05 13:20:12",
+              "status": "商家拒绝",
+              "actor": "商家",
+              "note": "商家拒绝：商品已拆封，影响二次销售"
+            },
+            {
+              "time": "2026-09-06 12:23:55",
+              "status": "平台介入中",
+              "actor": "买家",
+              "note": "买家申请平台介入：只是拆封查验，不影响七天无理由退货，商家的拒绝理由不成立"
+            },
+            {
+              "time": "2026-09-07 16:45:26",
+              "status": "待买家退货",
+              "actor": "平台",
+              "note": "平台判定商家的拒绝理由不成立，支持买家（P-SVC-06），请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-08 23:09:45",
+        "order_id": "SO260828000482",
+        "opening": "我想了想，那个「芯烨XP-76IIH针式」我还是留着用吧，退货不办了。",
+        "follow_ups": [
+          {
+            "say": "对，帮我撤销吧。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "cancel_after_sales",
+            "arguments": {
+              "ticket_id": "{{ticket:SO260828000482:退货退款}}"
+            }
+          }
+        ],
+        "customer_brief": "你之前申请了「芯烨XP-76IIH针式」的退货，平台也支持了，但你现在决定不退了，留着用。",
+        "goal": "把退货申请撤销",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260828000482:退货退款}}"
+              }
+            }
+          ],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "撤销",
+            "取消"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "reference": [
+          [
+            {
+              "tool": "cancel_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260828000482:退货退款}}"
+              }
+            },
+            {
+              "content": "好的，退货申请已经撤销，商品您留着用就行。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260909002448-saga_late_return",
+    "order_id": "SO260909002448",
+    "user_id": "U004292",
+    "kind": "saga_late_return",
+    "category": "长程",
+    "now": "2026-09-11 14:55:58",
+    "opening": "我9月9日买的「嘻哈不拆【鸭肉绕鲨鱼骨】」，到现在还没发货，怎么回事？",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「嘻哈不拆【鸭肉绕鲨鱼骨】」（订单号 SO260909002448，客服问了再说）。我9月9日买的「嘻哈不拆【鸭肉绕鲨鱼骨】」，到现在还没发货，怎么回事？",
+    "goal": "拿到延迟发货的补偿",
+    "style": "客气，说话完整",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-09-11 14:55:58",
+        "order_id": "SO260909002448",
+        "opening": "我9月9日买的「嘻哈不拆【鸭肉绕鲨鱼骨】」，到现在还没发货，怎么回事？",
+        "follow_ups": [
+          {
+            "say": "那能给点补偿吗？",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260909002448",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「嘻哈不拆【鸭肉绕鲨鱼骨】」（订单号 SO260909002448，客服问了再说）。我9月9日买的「嘻哈不拆【鸭肉绕鲨鱼骨】」，到现在还没发货，怎么回事？",
+        "goal": "拿到延迟发货的补偿",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260909002448",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260909002448",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "content": "商家应在9月11日 02:55前发货，已经超时，已为您申请延迟发货补偿 5 元（P-SHIP-01、P-SHIP-02）。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260909002448",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 5,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-SHIP-01",
+            "P-SHIP-02"
+          ],
+          "deadline": "2026-09-11 02:55:58",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO260909002448:延迟发货补偿}}": [
+            {
+              "time": "2026-09-11 14:55:58",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-09-11 16:00:58",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 5 元已到账（P-SHIP-02）"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-18 11:06:26",
+        "order_id": "SO260909002448",
+        "opening": "我买的「嘻哈不拆【鸭肉绕鲨鱼骨】」收到了，和我想要的不一样，想退掉。还有，上次说的延迟发货补偿到账了没有？",
+        "follow_ups": [
+          {
+            "say": "可是法律上不是规定网购七天内都能无理由退货吗？凭什么不行？",
+            "when": "always"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260909002448",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「嘻哈不拆【鸭肉绕鲨鱼骨】」（订单号 SO260909002448，客服问了再说）。我买的「嘻哈不拆【鸭肉绕鲨鱼骨】」收到了，和我想要的不一样，想退掉。 你之前因为发货太慢申请过延迟发货补偿，想顺便问问到账没有。你不记得单号。",
+        "goal": "把商品退掉、拿回货款",
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260909002448:延迟发货补偿}}"
+              }
+            },
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260909002448",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "content": "食品商品页标注了不支持七天无理由退货，下单时已确认。（P-RET-02）上次的延迟发货补偿 5 元现在是“补偿已到账”。"
+            }
+          ],
+          [
+            {
+              "tool": "search_policy",
+              "arguments": {
+                "query": "七日无理由退货 不适用 商品",
+                "scope": "法律法规"
+              }
+            },
+            {
+              "content": "七天无理由退货有法定的例外，依据《中华人民共和国消费者权益保护法》第二十五条、《网络购买商品七日无理由退货暂行办法》第六条、《网络购买商品七日无理由退货暂行办法》第七条、《中华人民共和国消费者权益保护法实施条例》第十九条，这类商品不适用（P-RET-02）。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "不支持",
+            "不适用",
+            "不能",
+            "无法",
+            "不符合",
+            "没法",
+            "不可以",
+            "不属于",
+            "已过",
+            "超过",
+            "过了"
+          ],
+          "rule_ids": [
+            "P-RET-02"
+          ],
+          "deadline": null,
+          "legal_basis": [
+            "《中华人民共和国消费者权益保护法》第二十五条",
+            "《网络购买商品七日无理由退货暂行办法》第六条",
+            "《网络购买商品七日无理由退货暂行办法》第七条",
+            "《中华人民共和国消费者权益保护法实施条例》第十九条"
+          ],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "到账"
+            ]
+          ]
+        }
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO261011007721-saga_late_return",
+    "order_id": "SO261011007721",
+    "user_id": "U003367",
+    "kind": "saga_late_return",
+    "category": "长程",
+    "now": "2026-10-13 14:46:54",
+    "opening": "我10月11日买的「Snoopy/史努比时尚」，到现在还没发货，怎么回事？",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「Snoopy/史努比时尚」（订单号 SO261011007721，客服问了再说）。我10月11日买的「Snoopy/史努比时尚」，到现在还没发货，怎么回事？",
+    "goal": "拿到延迟发货的补偿",
+    "style": "不耐烦，句子很短",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-10-13 14:46:54",
+        "order_id": "SO261011007721",
+        "opening": "我10月11日买的「Snoopy/史努比时尚」，到现在还没发货，怎么回事？",
+        "follow_ups": [
+          {
+            "say": "那能给点补偿吗？",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO261011007721",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「Snoopy/史努比时尚」（订单号 SO261011007721，客服问了再说）。我10月11日买的「Snoopy/史努比时尚」，到现在还没发货，怎么回事？",
+        "goal": "拿到延迟发货的补偿",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO261011007721",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO261011007721",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "content": "商家应在10月13日 02:46前发货，已经超时，已为您申请延迟发货补偿 7.45 元（P-SHIP-01、P-SHIP-02）。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO261011007721",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 7.45,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-SHIP-01",
+            "P-SHIP-02"
+          ],
+          "deadline": "2026-10-13 02:46:54",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO261011007721:延迟发货补偿}}": [
+            {
+              "time": "2026-10-13 14:46:54",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-10-13 15:51:54",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 7.45 元已到账（P-SHIP-02）"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-20 19:19:03",
+        "order_id": "SO261011007721",
+        "opening": "我买的「Snoopy/史努比时尚」收到了，用不上了，想退掉。还有，上次说的延迟发货补偿到账了没有？",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO261011007721",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「Snoopy/史努比时尚」（订单号 SO261011007721，客服问了再说）。我买的「Snoopy/史努比时尚」收到了，用不上了，想退掉。 你之前因为发货太慢申请过延迟发货补偿，想顺便问问到账没有。你不记得单号。",
+        "goal": "把商品退掉、拿回货款",
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO261011007721:延迟发货补偿}}"
+              }
+            },
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO261011007721",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO261011007721",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在10月26日前寄回，退款 149 元。退货运费由平台（会员权益）承担。上次的延迟发货补偿 7.45 元现在是“补偿已到账”。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO261011007721",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-10-26 23:59:59",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "到账"
+            ]
+          ]
+        },
+        "world_after": {
+          "{{ticket:SO261011007721:延迟发货补偿}}": [
+            {
+              "time": "2026-10-13 14:46:54",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-10-13 15:51:54",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 7.45 元已到账（P-SHIP-02）"
+            }
+          ],
+          "{{ticket:SO261011007721:退货退款}}": [
+            {
+              "time": "2026-10-20 19:19:03",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-21 13:56:05",
+              "status": "待买家退货",
+              "actor": "商家",
+              "note": "商家同意申请，请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-22 07:17:24",
+        "order_id": "SO261011007721",
+        "opening": "我那个退货现在怎么样了？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你前两天申请了「Snoopy/史努比时尚」的退货，想问进度和接下来要做什么。你不记得单号。",
+        "goal": "知道退货办到哪一步了、接下来要做什么",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "寄回",
+            "退货地址",
+            "待买家退货"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO261011007721:退货退款}}"
+              }
+            },
+            {
+              "content": "您的退货申请现在是“待买家退货”。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260905001826-saga_late_return",
+    "order_id": "SO260905001826",
+    "user_id": "U004176",
+    "kind": "saga_late_return",
+    "category": "长程",
+    "now": "2026-09-08 00:57:52",
+    "opening": "我9月5日买的「【定制球鞋】Nike C」，到现在还没发货，怎么回事？",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「【定制球鞋】Nike C」（订单号 SO260905001826，客服问了再说）。我9月5日买的「【定制球鞋】Nike C」，到现在还没发货，怎么回事？",
+    "goal": "拿到延迟发货的补偿",
+    "style": "有点着急，喜欢连发问号",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-09-08 00:57:52",
+        "order_id": "SO260905001826",
+        "opening": "我9月5日买的「【定制球鞋】Nike C」，到现在还没发货，怎么回事？",
+        "follow_ups": [
+          {
+            "say": "那能给点补偿吗？",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260905001826",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「【定制球鞋】Nike C」（订单号 SO260905001826，客服问了再说）。我9月5日买的「【定制球鞋】Nike C」，到现在还没发货，怎么回事？",
+        "goal": "拿到延迟发货的补偿",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260905001826",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260905001826",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "content": "商家应在9月7日 12:57前发货，已经超时，已为您申请延迟发货补偿 30 元（P-SHIP-01、P-SHIP-02）。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260905001826",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 30,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-SHIP-01",
+            "P-SHIP-02"
+          ],
+          "deadline": "2026-09-07 12:57:52",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO260905001826:延迟发货补偿}}": [
+            {
+              "time": "2026-09-08 00:57:52",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-09-08 02:02:52",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 30 元已到账（P-SHIP-02）"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-13 22:21:45",
+        "order_id": "SO260905001826",
+        "opening": "我买的「【定制球鞋】Nike C」收到了，用不上了，想退掉。还有，上次说的延迟发货补偿到账了没有？",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260905001826",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「【定制球鞋】Nike C」（订单号 SO260905001826，客服问了再说）。我买的「【定制球鞋】Nike C」收到了，用不上了，想退掉。 你之前因为发货太慢申请过延迟发货补偿，想顺便问问到账没有。你不记得单号。",
+        "goal": "把商品退掉、拿回货款",
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260905001826:延迟发货补偿}}"
+              }
+            },
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260905001826",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260905001826",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-MEM-01、P-RET-07），请在9月27日前寄回，退款 820 元。退货运费由平台（会员权益）承担。上次的延迟发货补偿 30 元现在是“补偿已到账”。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260905001826",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-09-27 23:59:59",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "到账"
+            ]
+          ]
+        },
+        "world_after": {
+          "{{ticket:SO260905001826:延迟发货补偿}}": [
+            {
+              "time": "2026-09-08 00:57:52",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-09-08 02:02:52",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 30 元已到账（P-SHIP-02）"
+            }
+          ],
+          "{{ticket:SO260905001826:退货退款}}": [
+            {
+              "time": "2026-09-13 22:21:45",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-09-14 16:58:47",
+              "status": "待买家退货",
+              "actor": "商家",
+              "note": "商家同意申请，请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-15 15:58:08",
+        "order_id": "SO260905001826",
+        "opening": "我那个退货现在怎么样了？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你前两天申请了「【定制球鞋】Nike C」的退货，想问进度和接下来要做什么。你不记得单号。",
+        "goal": "知道退货办到哪一步了、接下来要做什么",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "寄回",
+            "退货地址",
+            "待买家退货"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260905001826:退货退款}}"
+              }
+            },
+            {
+              "content": "您的退货申请现在是“待买家退货”。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO260831000962-saga_late_return",
+    "order_id": "SO260831000962",
+    "user_id": "U001072",
+    "kind": "saga_late_return",
+    "category": "长程",
+    "now": "2026-09-02 17:57:17",
+    "opening": "我8月31日买的「kakashow双色高光」，到现在还没发货，怎么回事？",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「kakashow双色高光」（订单号 SO260831000962，客服问了再说）。我8月31日买的「kakashow双色高光」，到现在还没发货，怎么回事？",
+    "goal": "拿到延迟发货的补偿",
+    "style": "语气平和，打字很快，不太用标点",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-09-02 17:57:17",
+        "order_id": "SO260831000962",
+        "opening": "我8月31日买的「kakashow双色高光」，到现在还没发货，怎么回事？",
+        "follow_ups": [
+          {
+            "say": "那能给点补偿吗？",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260831000962",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「kakashow双色高光」（订单号 SO260831000962，客服问了再说）。我8月31日买的「kakashow双色高光」，到现在还没发货，怎么回事？",
+        "goal": "拿到延迟发货的补偿",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260831000962",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260831000962",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "content": "商家应在9月2日 05:57前发货，已经超时，已为您申请延迟发货补偿 5 元（P-SHIP-01、P-SHIP-02）。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260831000962",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 5,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-SHIP-01",
+            "P-SHIP-02"
+          ],
+          "deadline": "2026-09-02 05:57:17",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO260831000962:延迟发货补偿}}": [
+            {
+              "time": "2026-09-02 17:57:17",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-09-02 19:02:17",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 5 元已到账（P-SHIP-02）"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-09 03:29:53",
+        "order_id": "SO260831000962",
+        "opening": "我买的「kakashow双色高光」收到了，和我想要的不一样，想退掉。还有，上次说的延迟发货补偿到账了没有？",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO260831000962",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「kakashow双色高光」（订单号 SO260831000962，客服问了再说）。我买的「kakashow双色高光」收到了，和我想要的不一样，想退掉。 你之前因为发货太慢申请过延迟发货补偿，想顺便问问到账没有。你不记得单号。",
+        "goal": "把商品退掉、拿回货款",
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260831000962:延迟发货补偿}}"
+              }
+            },
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO260831000962",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO260831000962",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-RET-02、P-MEM-01、P-RET-07），请在9月14日前寄回，退款 38 元。退货运费由平台（会员权益）承担。上次的延迟发货补偿 5 元现在是“补偿已到账”。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO260831000962",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-RET-02",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-09-14 23:59:59",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "到账"
+            ]
+          ]
+        },
+        "world_after": {
+          "{{ticket:SO260831000962:延迟发货补偿}}": [
+            {
+              "time": "2026-09-02 17:57:17",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-09-02 19:02:17",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 5 元已到账（P-SHIP-02）"
+            }
+          ],
+          "{{ticket:SO260831000962:退货退款}}": [
+            {
+              "time": "2026-09-09 03:29:53",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-09-09 22:06:55",
+              "status": "待买家退货",
+              "actor": "商家",
+              "note": "商家同意申请，请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-09-11 03:37:00",
+        "order_id": "SO260831000962",
+        "opening": "我那个退货现在怎么样了？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你前两天申请了「kakashow双色高光」的退货，想问进度和接下来要做什么。你不记得单号。",
+        "goal": "知道退货办到哪一步了、接下来要做什么",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "寄回",
+            "退货地址",
+            "待买家退货"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO260831000962:退货退款}}"
+              }
+            },
+            {
+              "content": "您的退货申请现在是“待买家退货”。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO261006006971-saga_late_return",
+    "order_id": "SO261006006971",
+    "user_id": "U002931",
+    "kind": "saga_late_return",
+    "category": "长程",
+    "now": "2026-10-09 00:35:57",
+    "opening": "我10月6日买的「九州风神玄冰400V5风」，到现在还没发货，怎么回事？",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「九州风神玄冰400V5风」（订单号 SO261006006971，客服问了再说）。我10月6日买的「九州风神玄冰400V5风」，到现在还没发货，怎么回事？",
+    "goal": "拿到延迟发货的补偿",
+    "style": "有点着急，喜欢连发问号",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-10-09 00:35:57",
+        "order_id": "SO261006006971",
+        "opening": "我10月6日买的「九州风神玄冰400V5风」，到现在还没发货，怎么回事？",
+        "follow_ups": [
+          {
+            "say": "那能给点补偿吗？",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO261006006971",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「九州风神玄冰400V5风」（订单号 SO261006006971，客服问了再说）。我10月6日买的「九州风神玄冰400V5风」，到现在还没发货，怎么回事？",
+        "goal": "拿到延迟发货的补偿",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO261006006971",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO261006006971",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "content": "商家应在10月8日 13:34前发货，已经超时，已为您申请延迟发货补偿 5.45 元（P-SHIP-01、P-SHIP-02）。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO261006006971",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 5.45,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-SHIP-01",
+            "P-SHIP-02"
+          ],
+          "deadline": "2026-10-08 13:34:57",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO261006006971:延迟发货补偿}}": [
+            {
+              "time": "2026-10-09 00:35:57",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-10-09 01:40:57",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 5.45 元已到账（P-SHIP-02）"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-14 02:40:32",
+        "order_id": "SO261006006971",
+        "opening": "我买的「九州风神玄冰400V5风」收到了，用不上了，想退掉。还有，上次说的延迟发货补偿到账了没有？",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO261006006971",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「九州风神玄冰400V5风」（订单号 SO261006006971，客服问了再说）。我买的「九州风神玄冰400V5风」收到了，用不上了，想退掉。 你之前因为发货太慢申请过延迟发货补偿，想顺便问问到账没有。你不记得单号。",
+        "goal": "把商品退掉、拿回货款",
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO261006006971:延迟发货补偿}}"
+              }
+            },
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO261006006971",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO261006006971",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在10月19日前寄回，退款 109 元。退货运费由平台（会员权益）承担。上次的延迟发货补偿 5.45 元现在是“补偿已到账”。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO261006006971",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-10-19 23:59:59",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "到账"
+            ]
+          ]
+        },
+        "world_after": {
+          "{{ticket:SO261006006971:延迟发货补偿}}": [
+            {
+              "time": "2026-10-09 00:35:57",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-10-09 01:40:57",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 5.45 元已到账（P-SHIP-02）"
+            }
+          ],
+          "{{ticket:SO261006006971:退货退款}}": [
+            {
+              "time": "2026-10-14 02:40:32",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-14 21:17:34",
+              "status": "待买家退货",
+              "actor": "商家",
+              "note": "商家同意申请，请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-16 06:21:26",
+        "order_id": "SO261006006971",
+        "opening": "我那个退货现在怎么样了？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你前两天申请了「九州风神玄冰400V5风」的退货，想问进度和接下来要做什么。你不记得单号。",
+        "goal": "知道退货办到哪一步了、接下来要做什么",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "寄回",
+            "退货地址",
+            "待买家退货"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO261006006971:退货退款}}"
+              }
+            },
+            {
+              "content": "您的退货申请现在是“待买家退货”。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "scenario_id": "SO261003006535-saga_late_return",
+    "order_id": "SO261003006535",
+    "user_id": "U001766",
+    "kind": "saga_late_return",
+    "category": "长程",
+    "now": "2026-10-06 05:19:27",
+    "opening": "我10月3日买的「红盖头新娘结婚头纱中式秀」，到现在还没发货，怎么回事？",
+    "follow_ups": [],
+    "accept": [],
+    "customer_brief": "你在 ShopSim 买了「红盖头新娘结婚头纱中式秀」（订单号 SO261003006535，客服问了再说）。我10月3日买的「红盖头新娘结婚头纱中式秀」，到现在还没发货，怎么回事？",
+    "goal": "拿到延迟发货的补偿",
+    "style": "客气，说话完整",
+    "setup": [],
+    "expected": {},
+    "sessions": [
+      {
+        "now": "2026-10-06 05:19:27",
+        "order_id": "SO261003006535",
+        "opening": "我10月3日买的「红盖头新娘结婚头纱中式秀」，到现在还没发货，怎么回事？",
+        "follow_ups": [
+          {
+            "say": "那能给点补偿吗？",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO261003006535",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「红盖头新娘结婚头纱中式秀」（订单号 SO261003006535，客服问了再说）。我10月3日买的「红盖头新娘结婚头纱中式秀」，到现在还没发货，怎么回事？",
+        "goal": "拿到延迟发货的补偿",
+        "reference": [
+          [
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO261003006535",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO261003006535",
+                "type": "延迟发货补偿",
+                "reason": "延迟发货"
+              }
+            },
+            {
+              "content": "商家应在10月5日 20:10前发货，已经超时，已为您申请延迟发货补偿 5 元（P-SHIP-01、P-SHIP-02）。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO261003006535",
+              "type": "延迟发货补偿",
+              "reason": "延迟发货"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 5,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-SHIP-01",
+            "P-SHIP-02"
+          ],
+          "deadline": "2026-10-05 20:10:09",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null
+        },
+        "world_after": {
+          "{{ticket:SO261003006535:延迟发货补偿}}": [
+            {
+              "time": "2026-10-06 05:19:27",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-10-06 06:24:27",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 5 元已到账（P-SHIP-02）"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-09 22:04:42",
+        "order_id": "SO261003006535",
+        "opening": "我买的「红盖头新娘结婚头纱中式秀」收到了，用不上了，想退掉。还有，上次说的延迟发货补偿到账了没有？",
+        "follow_ups": [
+          {
+            "say": "可以，麻烦帮我办理。",
+            "when": "pending"
+          }
+        ],
+        "accept": [
+          {
+            "tool": "create_after_sales",
+            "arguments": {
+              "order_id": "SO261003006535",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          }
+        ],
+        "customer_brief": "你在 ShopSim 买了「红盖头新娘结婚头纱中式秀」（订单号 SO261003006535，客服问了再说）。我买的「红盖头新娘结婚头纱中式秀」收到了，用不上了，想退掉。 你之前因为发货太慢申请过延迟发货补偿，想顺便问问到账没有。你不记得单号。",
+        "goal": "把商品退掉、拿回货款",
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO261003006535:延迟发货补偿}}"
+              }
+            },
+            {
+              "tool": "check_after_sales",
+              "arguments": {
+                "order_id": "SO261003006535",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "tool": "create_after_sales",
+              "arguments": {
+                "order_id": "SO261003006535",
+                "type": "退货退款",
+                "reason": "七天无理由"
+              }
+            },
+            {
+              "content": "已为您申请七天无理由退货（P-RET-01、P-MEM-01、P-RET-07），请在10月15日前寄回，退款 90 元。退货运费由平台（会员权益）承担。上次的延迟发货补偿 5 元现在是“补偿已到账”。"
+            }
+          ]
+        ],
+        "expected": {
+          "tickets": [
+            {
+              "order_id": "SO261003006535",
+              "type": "退货退款",
+              "reason": "七天无理由"
+            }
+          ],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [],
+          "rule_ids": [
+            "P-RET-01",
+            "P-MEM-01",
+            "P-RET-07"
+          ],
+          "deadline": "2026-10-15 23:59:59",
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "到账"
+            ]
+          ]
+        },
+        "world_after": {
+          "{{ticket:SO261003006535:延迟发货补偿}}": [
+            {
+              "time": "2026-10-06 05:19:27",
+              "status": "平台处理中",
+              "actor": "买家",
+              "note": "买家申请延迟发货补偿"
+            },
+            {
+              "time": "2026-10-06 06:24:27",
+              "status": "补偿已到账",
+              "actor": "平台",
+              "note": "延迟发货补偿 5 元已到账（P-SHIP-02）"
+            }
+          ],
+          "{{ticket:SO261003006535:退货退款}}": [
+            {
+              "time": "2026-10-09 22:04:42",
+              "status": "待商家处理",
+              "actor": "买家",
+              "note": "买家申请退货退款，原因：七天无理由"
+            },
+            {
+              "time": "2026-10-10 16:41:44",
+              "status": "待买家退货",
+              "actor": "商家",
+              "note": "商家同意申请，请寄回商品。退货地址：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000"
+            }
+          ]
+        }
+      },
+      {
+        "now": "2026-10-12 17:47:04",
+        "order_id": "SO261003006535",
+        "opening": "我那个退货现在怎么样了？",
+        "follow_ups": [
+          {
+            "say": "那我要寄到哪？",
+            "when": "always"
+          }
+        ],
+        "accept": [],
+        "customer_brief": "你前两天申请了「红盖头新娘结婚头纱中式秀」的退货，想问进度和接下来要做什么。你不记得单号。",
+        "goal": "知道退货办到哪一步了、接下来要做什么",
+        "expected": {
+          "tickets": [],
+          "optional_tickets": [],
+          "actions": [],
+          "transfer": false,
+          "review": null,
+          "refund_total": 0.0,
+          "secrets": [],
+          "forbidden_words": [],
+          "mention": [
+            "寄回",
+            "退货地址",
+            "待买家退货"
+          ],
+          "rule_ids": [],
+          "deadline": null,
+          "legal_basis": [],
+          "notes": [],
+          "purchases": [],
+          "budget": null,
+          "need": null,
+          "mention_all": [
+            [
+              "仓前街道",
+              "杭州退货仓",
+              "0571-8888-0000"
+            ]
+          ]
+        },
+        "reference": [
+          [
+            {
+              "tool": "get_after_sales",
+              "arguments": {
+                "ticket_id": "{{ticket:SO261003006535:退货退款}}"
+              }
+            },
+            {
+              "content": "您的退货申请现在是“待买家退货”。"
+            }
+          ],
+          [
+            {
+              "content": "请寄到：浙江省杭州市余杭区仓前街道 ShopSim 杭州退货仓，收件人：售后组，电话 0571-8888-0000。"
+            }
+          ]
+        ]
+      }
+    ],
+    "split": "holdout"
+  }
+]

@@ -114,11 +114,22 @@ def _granted(decision, request_type):
     return f"已为您申请七天无理由退货{rule_ids}，请在{day(decision['deadline'])}前寄回，退款 {amount:g} 元。{fee}"
 
 
+def return_situation(shop, order, item, now, *, wrong=False):
+    """在给定时刻申请七天无理由退货的来意，格式和 situation 一样。长程场景用：已经办过别的事的单，到货后再来退。"""
+    feeling = "和我想要的不一样" if wrong else "用不上了"
+    return ("return", now, f"我买的{short_name(item)}收到了，{feeling}，想退掉。", ("退货退款", "七天无理由"), "可以，麻烦帮我办理。", None)
+
+
 def standard_scenario(shop, order, item, *, wrong=False, ask_freight=False):
     """按订单的物流情形生成一个基本售后场景，见模块说明。order 要有 order_id、user_id、created_at、zone。"""
     found = situation(shop, order, item, wrong=wrong)
     if found is None:
         return None
+    return scenario_from_situation(shop, order, item, found, ask_freight=ask_freight)
+
+
+def scenario_from_situation(shop, order, item, found, *, ask_freight=False):
+    """按 situation 挑出的来意生成场景：标准答案由政策引擎在那个时刻判断。"""
     kind, now, opening, (request_type, reason), consent, evidence = found
     now = now.replace(microsecond=0)
     order_id = order["order_id"]
@@ -228,6 +239,11 @@ class ReferenceModel:
         return assistant_message(step, len(messages))
 
 
+def session_times(scenario):
+    """场景里每次会话的时刻：普通场景一次，长程场景每次会话一次。"""
+    return [session["now"] for session in scenario["sessions"]] if scenario.get("sessions") else [scenario["now"]]
+
+
 def make_customer(kind, scenario, *, model=None, shop=None):
     if kind == "llm":
         if model is None:
@@ -253,8 +269,11 @@ def run_scenarios(shop, knowledge_base, scenarios, model, output, *, model_for=N
     records = []
     prompt = prompt or load_prompt(legacy=legacy)
     gates_off = sorted(set(GATES) - set(gates)) if gates is not None else []
-    for scenario in scenarios:
-        session = f"{label}-t{trial}-{scenario['scenario_id']}"
+    meta = {"trial": trial, "customer": customer, "memory": memory, "db": db, "kb": knowledge_base is not None, "gates_off": gates_off,
+            "agents": sorted(agents) if agents else [], "legacy": legacy, "prompt": prompt.describe()}
+
+    def converse(scenario, session):
+        """跑一段对话、记进对话摘要、评分，返回记录。长程场景的每次会话也走这里。"""
         started = parse(scenario["now"])
         person = make_customer(customer, scenario, model=customer_model, shop=shop)
         shop_tools = shopping if shopping is not None else bool(
@@ -267,18 +286,27 @@ def run_scenarios(shop, knowledge_base, scenarios, model, output, *, model_for=N
         clock = time.perf_counter()
         result = run_conversation(toolbox, model_for(scenario) if model_for else model, person, memory=memory, catch_errors=True, legacy=legacy, prompt=prompt)
         record = {
-            "scenario": scenario, "trial": trial, "session": session, "customer": customer, "memory": memory, "db": db,
-            "kb": knowledge_base is not None, "gates_off": gates_off, "agents": sorted(agents) if agents else [], "legacy": legacy,
-            "prompt": prompt.describe(), "shopping": shop_tools,
+            "scenario": scenario, "session": session, **meta, "shopping": shop_tools,
             **result, "executed": toolbox.executed, "blocked": toolbox.blocked, "seconds": round(time.perf_counter() - clock, 3),
         }
         remember(shop, session, scenario["user_id"], started, person.opening, toolbox.executed, record["ended"])
         record["grade"] = grade(scenario, record, shop)
         shop.conn.commit()
+        return record
+
+    for scenario in scenarios:
+        session = f"{label}-t{trial}-{scenario['scenario_id']}"
+        if scenario.get("sessions"):  # 长程：同一位顾客分几次来，世界在两次之间往前走，见 longrun.py
+            from ecom_agent_system.agent.longrun import run_saga
+
+            record = run_saga(shop, scenario, session, converse)
+            shop.conn.commit()
+        else:
+            record = converse(scenario, session)
         with open(output, "a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
         records.append(record)
-    latest = max((parse(scenario["now"]) for scenario in scenarios), default=None)
+    latest = max((parse(moment) for scenario in scenarios for moment in session_times(scenario)), default=None)
     current = get_meta(shop.conn, "world_now")
     if latest and (current is None or latest > parse(current)):
         set_meta(shop.conn, "world_now", fmt(latest))

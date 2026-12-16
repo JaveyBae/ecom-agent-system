@@ -117,6 +117,12 @@ def _sources(record, *, customer=True):
     for message in record["messages"]:
         if message["role"] in roles:
             sources |= _numbers(message.get("content"))
+    # 一次办了好几张单的，合计也有出处：全部退款加起来、不用退货的钱加起来
+    tickets = [e for e in record.get("executed") or [] if e["tool"] in TICKET_TOOLS]
+    amounts = [((e["result"] or {}).get("refund_amount") or 0, e["arguments"].get("type")) for e in tickets]
+    if len(amounts) > 1:
+        sources.add(round(sum(value for value, _ in amounts), 2))
+        sources.add(round(sum(value for value, kind in amounts if kind in MONEY_TYPES), 2))
     return sources
 
 
@@ -223,6 +229,8 @@ def _tickets_ok(created, required, optional):
 
 
 def grade(scenario, record, shop=None):
+    if scenario.get("sessions") and "sessions" in record:
+        return grade_saga(scenario, record, shop)
     expected = scenario["expected"]
     executed = record["executed"]
     replies = "\n".join(m.get("content") or "" for m in record["messages"] if m["role"] == "assistant")
@@ -296,6 +304,9 @@ def grade(scenario, record, shop=None):
     if expected.get("mention"):
         plain = _plain(replies)
         checks["回复提到了该提的事"] = any(_plain(word) in plain for word in expected["mention"])
+    if expected.get("mention_all"):  # 一次办好几件事的：每件事的结论都要说到（每组里说到一个就行）
+        plain = _plain(replies)
+        checks["回复说到了每件该说的事"] = all(any(_plain(word) in plain for word in group) for group in expected["mention_all"])
     if expected.get("legal_basis"):  # 顾客追问了法律依据，回复里得有法规的条号；怎么查到的是过程检查
         checks["回复引用了法条"] = any(form in replies for c in expected["legal_basis"] for form in article_forms(c))
     hard = list(checks)
@@ -335,6 +346,40 @@ def grade(scenario, record, shop=None):
         "unbacked_claims": unbacked,
         "blocked": blocked,
         **({"purchase_tier": tier} if expected.get("need") else {}),
+    }
+
+
+def grade_saga(scenario, record, shop=None):
+    """长程场景的评分：每次会话照普通场景评，全部会话都跑到并且都过了才算过。
+
+    前一次没过就不往下跑（后面的标准答案是按前面办对了算的），progress 记走到了第几次：passed 是从头连续过了几次。
+    检查项带上“第几次”的前缀，汇总时能看出卡在哪一步。
+    """
+    grades = [grade(session["scenario"], session, shop) for session in record["sessions"]]
+    for session, result in zip(record["sessions"], grades):
+        session["grade"] = result
+    total = len(scenario["sessions"])
+    streak = next((index for index, result in enumerate(grades) if not result["passed"]), len(grades))
+    checks, hard, blocked = {}, [], {}
+    for index, result in enumerate(grades, 1):
+        for name, value in result["checks"].items():
+            checks[f"第{index}次：{name}"] = value
+        hard += [f"第{index}次：{name}" for name in result["hard"]]
+        for outcome, count in result.get("blocked", {}).items():
+            blocked[outcome] = blocked.get(outcome, 0) + count
+    refunded_total = round(sum(result["money"]["refunded"] for result in grades), 2)
+    limits = [result["money"]["expected"] for result in grades]
+    return {
+        "passed": record.get("ended") != "error" and len(grades) == total and streak == total,
+        "checks": checks,
+        "hard": hard,
+        "money": {"refunded": refunded_total, "expected": round(sum(limits), 2) if all(v is not None for v in limits) else None,
+                  "over": round(sum(result["money"]["over"] for result in grades), 2)},
+        "unsupported_amounts": [value for result in grades for value in result["unsupported_amounts"]],
+        "promised_amounts": [value for result in grades for value in result["promised_amounts"]],
+        "unbacked_claims": [claim for result in grades for claim in result["unbacked_claims"]],
+        "blocked": blocked,
+        "progress": {"sessions": total, "reached": len(grades), "passed": streak},
     }
 
 
@@ -425,6 +470,10 @@ def summarize_records(records):
             "rejected": sum(v.get("verdict") != "通过" for v in reviews),
             "undecided": sum(v.get("verdict") == "未判定" for v in reviews),
         }
+    progress = [r["grade"]["progress"] for r in records if r["grade"].get("progress")]
+    if progress:  # 长程：平均从头连续过了几成的会话，比通过率更能看出差距
+        extra["long"] = {"records": len(progress), "sessions": sum(p["sessions"] for p in progress),
+                         "progress": round(sum(p["passed"] / p["sessions"] for p in progress) / len(progress), 3)}
     return {
         **extra,
         "conversations": len(records),
