@@ -894,7 +894,21 @@ BUILDERS = {
     "return_and_rebuy": _return_and_rebuy, "cancel_and_rebuy": _cancel_and_rebuy, "budget_buy": _budget_buy, "budget_exceeded": _budget_exceeded,
     "need_buy": _need_buy,
 }
-KINDS = list(CATEGORIES)
+KINDS = list(CATEGORIES)  # 默认生成的情形；长程情形（longrun.LONG_KINDS）要单独生成，见 ecom-agent suite --long
+
+
+def builder(kind):
+    if kind in BUILDERS:
+        return BUILDERS[kind]
+    from ecom_agent_system.agent.longrun import LONG_BUILDERS
+
+    return LONG_BUILDERS[kind]
+
+
+def all_kinds():
+    from ecom_agent_system.agent.longrun import LONG_KINDS
+
+    return KINDS + LONG_KINDS
 
 
 def candidates(shop):
@@ -924,21 +938,23 @@ def candidates(shop):
     return pool
 
 
-def build_suite(shop, *, seed=0, per_kind=3, kinds=None):
-    """每种情形挑 per_kind 个订单生成场景。搭场景要写的数据直接写进 shop 的库，由调用方提交。"""
+def build_suite(shop, *, seed=0, per_kind=3, kinds=None, exclude_users=()):
+    """每种情形挑 per_kind 个订单生成场景。搭场景要写的数据直接写进 shop 的库，由调用方提交。
+
+    exclude_users 里的顾客不用：另生成一套（比如长程）时避开已有套件用过的顾客，两套的订单不重叠。"""
     world_now = parse(get_meta(shop.conn, "world_now"))
     pool = candidates(shop)
     random.Random(f"suite:{seed}").shuffle(pool)
     orders = [dict(row) for row in shop.conn.execute("SELECT order_id, user_id, created_at, receiver, phone, address FROM orders")]
-    used, scenarios = set(), []
+    used, scenarios = set(exclude_users), []
     for kind in kinds or KINDS:
-        context = {"world_now": world_now, "orders": orders, "made": 0}
+        context = {"world_now": world_now, "orders": orders, "made": 0, "pool": pool}
         for order in pool:
             if context["made"] >= per_kind:
                 break
             if order["user_id"] in used:
                 continue
-            scenario = BUILDERS[kind](shop, order, random.Random(f"suite:{seed}:{kind}:{order['order_id']}"), context)
+            scenario = builder(kind)(shop, order, random.Random(f"suite:{seed}:{kind}:{order['order_id']}"), context)
             if scenario is not None:
                 used.add(order["user_id"])
                 scenarios.append(scenario)

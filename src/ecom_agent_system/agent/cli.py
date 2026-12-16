@@ -74,7 +74,7 @@ from ecom_agent_system.agent.prompts import available as available_prompts
 from ecom_agent_system.agent.prompts import load_prompt
 from ecom_agent_system.agent.scenarios import ReferenceModel, build_scenarios, run_scenarios
 from ecom_agent_system.agent.split import HOLDOUT, check_split, is_holdout, log_holdout_use, without_holdout, write_split
-from ecom_agent_system.agent.suite import KINDS, build_suite
+from ecom_agent_system.agent.suite import KINDS, all_kinds, build_suite
 from ecom_agent_system.agent.tools import GATES
 from ecom_agent_system.shop.db import DB_PATH, connect, ensure_agent_schema, get_meta
 from ecom_agent_system.shop.service import Shop
@@ -123,10 +123,15 @@ def suite(args):
     shutil.copyfile(args.world, db)
     shop = _shop(db)
     kinds = args.kinds.split(",") if args.kinds else None
-    unknown = sorted(set(kinds or ()) - set(KINDS))
+    if args.long:
+        from ecom_agent_system.agent.longrun import LONG_KINDS
+
+        kinds = kinds or LONG_KINDS
+    unknown = sorted(set(kinds or ()) - set(all_kinds()))
     if unknown:
-        sys.exit(f"没有这些情形：{unknown}；可选的有 {KINDS}")
-    scenarios = build_suite(shop, seed=args.seed, per_kind=args.per_kind, kinds=kinds)
+        sys.exit(f"没有这些情形：{unknown}；可选的有 {all_kinds()}")
+    exclude = {s["user_id"] for path in args.exclude_users_of or () for s in json.loads(Path(path).read_text(encoding="utf-8"))}
+    scenarios = build_suite(shop, seed=args.seed, per_kind=args.per_kind, kinds=kinds, exclude_users=exclude)
     shop.conn.commit()
     path.write_text(json.dumps(scenarios, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     counts = {}
@@ -400,6 +405,9 @@ def main(argv=None):
     suite_parser.add_argument("--seed", type=int, default=0)
     suite_parser.add_argument("--kinds", help="只生成这些情形，逗号分隔")
     suite_parser.add_argument("--force", action="store_true", help="运行目录里已经有库时覆盖")
+    suite_parser.add_argument("--exclude-users-of", action="append", metavar="SCENARIOS",
+                              help="不用这些场景文件里的顾客（可以给多次），新套件和已有套件的订单不重叠")
+    suite_parser.add_argument("--long", action="store_true", help="生成长程情形（一次办好几件、跨几次会话），见 agent/longrun.py")
 
     aftersales_parser = commands.add_parser("aftersales", help="跑售后对话并评分")
     aftersales_parser.add_argument("--db", default=DB_PATH)

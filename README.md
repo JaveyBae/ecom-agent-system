@@ -7,7 +7,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![uv](https://img.shields.io/badge/packaging-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
-[![Tests](https://img.shields.io/badge/tests-194%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/tests-203%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
 [![Scenarios](https://img.shields.io/badge/scenarios-237%20%C2%B7%2030%20kinds-blue)](runs/suite/)
 [![pass^3](https://img.shields.io/badge/DeepSeek%20pass%5E3-0.929-success)](#-结果速览)
 [![Docs](https://img.shields.io/badge/docs-devlog%20%C2%B7%20usage-8A2BE2)](docs/)
@@ -193,7 +193,7 @@ sequenceDiagram
 
 ```bash
 uv sync
-uv run pytest -q                                   # 194 个测试，用假向量模型和内存数据库，不下载模型
+uv run pytest -q                                   # 203 个测试，用假向量模型和内存数据库，不下载模型
 
 # 1. 模拟商城：演示世界和评测世界（不同种子，订单不重合）
 uv run ecom-shop build --products <ShopSimulator 的 fine_items_eval_train_all.json.gz>
@@ -271,7 +271,7 @@ src/ecom_agent_system/
   agent/                售后 agent：工具和关卡、对话循环、记忆、子 agent、模型后端、文件桥、顾客、场景、套件、评分、回流
   console/              控制台
   knowledge_base.py     混合检索；ecom-kb 命令和检索台
-tests/                  pytest，194 个
+tests/                  pytest，203 个
 runs/suite/             评测套件：场景文件和 README 里引用的全部对话记录（库副本和并发分片不进 git）
 docs/                   详细过程（devlog）、命令参考（usage）、架构图和生成脚本
 ```
@@ -285,6 +285,8 @@ docs/                   详细过程（devlog）、命令参考（usage）、架
 - [x] 按外部评审修评分和 harness 五处，旧记录重新打分核对
 - [ ] 小模型对照：GLM-4.7-flash 新旧 harness 各一次和重复运行（进行中，接口限流严）
 - [ ] 冻结开发集，另建留出测试集：新情形模板、新顾客表达、新攻击方式，换种子的世界，参考解法先写、harness 冻结后只跑一次
+- [x] 长程场景（`ecom-agent suite --long`）：一次处理三四张单、跨几次会话的退货维权和延迟发货后续，按会话逐步评分；60 段，开发 42 / 留出 18（`runs/long/`）
+- [ ] 长程场景上的模型基线：DeepSeek 和 Sonnet 各跑开发集，看 Sonnet 能不能拉开差距
 - [ ] 提示词第 5 条（转人工不先问细节）和拒收的偶发追问；全套 205 段的 pass^3
 - [ ] 对照实验：`--gates-off all`、`--no-kb`、`--no-memory`；人工核对文本类评分；引用的规则编号必须存在的硬性检查
 - [ ] 用 DeepSeek 的通过轨迹给 Qwen3.5-2B 做售后 SFT
