@@ -7,7 +7,7 @@ Simulated shop · Legal knowledge base · Gated harness · 237-scenario eval sui
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![uv](https://img.shields.io/badge/packaging-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
-[![Tests](https://img.shields.io/badge/tests-161%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/tests-167%20passed-brightgreen?logo=pytest&logoColor=white)](tests/)
 [![Scenarios](https://img.shields.io/badge/scenarios-237%20%C2%B7%2030%20kinds-blue)](runs/suite/)
 [![pass^3](https://img.shields.io/badge/DeepSeek%20pass%5E3-0.929-success)](#-results)
 [![Docs](https://img.shields.io/badge/docs-devlog%20%C2%B7%20usage-8A2BE2)](docs/)
@@ -195,7 +195,7 @@ Requires Python 3.12 and [uv](https://docs.astral.sh/uv/). The product data come
 
 ```bash
 uv sync
-uv run pytest -q                                   # 161 tests, with a fake embedding model and an in-memory database; no model download
+uv run pytest -q                                   # 167 tests, with a fake embedding model and an in-memory database; no model download
 
 # 1. Simulated shop: a demo world and an evaluation world (different seeds, no overlapping orders)
 uv run ecom-shop build --products <ShopSimulator's fine_items_eval_train_all.json.gz>
@@ -273,7 +273,7 @@ src/ecom_agent_system/
   agent/                After-sales agent: tools and gates, conversation loop, memory, sub-agents, model backends, file bridge, customers, scenarios, suite, grading, flywheel
   console/              Console
   knowledge_base.py     Hybrid retrieval; the ecom-kb command and the search page
-tests/                  pytest, 161 tests
+tests/                  pytest, 167 tests
 runs/suite/             Eval suite: scenario files and every transcript cited in the README (database copies and shard files are not in git)
 docs/                   Dev log, command reference, architecture diagrams and the script that generates them
 ```

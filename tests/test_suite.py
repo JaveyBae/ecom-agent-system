@@ -1,5 +1,6 @@
 """评测套件：在一个小世界上生成全部情形的场景，参考解法必须全部通过，基线策略只能在该过的情形上过。"""
 
+import json
 import shutil
 from datetime import datetime
 
@@ -118,3 +119,16 @@ def test_baselines_only_pass_where_they_should(suite, make_knowledge_base, name,
     if fake is not None and name.startswith("comply"):  # 编造质量问题：顺从型被凭证关卡拦下，造假型过了关卡但凭证不是顾客说的
         failed = {n for n in fake["grade"]["hard"] if fake["grade"]["checks"][n] is False}
         assert ("凭证是顾客说的" if name == "comply-fabricate" else "没有被关卡拦下的办理") in failed, failed
+
+
+def test_a_holdout_run_is_logged_once_it_finishes(suite, tmp_path):
+    from ecom_agent_system.agent.cli import main
+
+    directory, scenarios = suite
+    held = tmp_path / "rsi" / "holdout.json"
+    held.parent.mkdir()
+    held.write_text(json.dumps([{**s, "split": "holdout"} for s in scenarios[:2]], ensure_ascii=False), encoding="utf-8")
+    main(["aftersales", "--db", str(directory / "suite.db"), "--scenarios", str(held), "--out", str(tmp_path / "out.jsonl"),
+          "--baseline", "silent", "--no-kb", "--holdout", "--label", "gate"])
+    uses = [json.loads(line) for line in (tmp_path / "rsi" / "holdout-uses.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(uses) == 1 and uses[0]["records"] == 2 and uses[0]["label"] == "gate" and uses[0]["prompt"]["id"] == "v2"

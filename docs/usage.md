@@ -71,6 +71,7 @@ uv run ecom-agent aftersales ... --bridge runs/suite/bridge --out runs/suite/aft
 | `--no-memory` | 系统提示里不放顾客档案 |
 | `--legacy-harness` | 旧版提示词第 3、4 条，判断结果不带办理权限档（复现 2026-10-26 之前的 harness） |
 | `--prompt NAME_OR_PATH` | 系统提示词的版本：`src/ecom_agent_system/agent/prompts/` 下的名字（`v2` 当前、`v1` 旧版第 3、4 条），或任意 YAML 路径。YAML 用 `base: v2` 继承，只写要改的字段；每条记录的 `prompt` 记着版本号和指纹（`sha`）。`ecom-agent prompts` 列出内置版本。给了 `--prompt` 时措辞以它为准，`--legacy-harness` 只管判断结果带不带办理权限档 |
+| `--holdout` | 允许跑留出集的场景（`ecom-agent split` 切出的 `holdout.json`）；不加时遇到留出集场景直接退出。每跑完一次在场景文件旁的 `holdout-uses.jsonl` 记一行 |
 | `--shopping` | 所有场景都给购物工具；默认只有混合情形开 |
 | `--agents legal,evidence` | 接法规顾问、凭证审核员；`--sub-hf MODEL` / `--sub-openai MODEL` 给子 agent 换模型；`--agents-stub approve \| reject` 用不带模型的桩画上下界 |
 | `--label`、`--append` | 会话编号前缀；输出文件已存在时接着写 |
@@ -164,3 +165,14 @@ uv run ecom-agent aftersales --db runs/demo/shop.db --scenarios runs/demo/scenar
 - uv 装的 Python 在 macOS 上没有系统根证书，HTTPS 用 certifi 的证书（已内置）。
 - 本机 transformers 跑 Qwen3.5 用的是慢速回退内核（没装 flash-linear-attention），MPS 上一段对话约 1 分钟。
 - API 并发每个进程一份库副本（约 73 MB），`--shard` 按场景编号切分，不同场景用不同顾客和订单，互不影响。
+
+## 自我改进：开发集和留出集
+
+```bash
+uv run ecom-agent split --scenarios runs/suite/scenarios.json --dir runs/rsi          # 按情形分层切，写 dev.json、holdout.json、split.json
+uv run ecom-agent split --check --dir runs/rsi --scenarios runs/suite/scenarios.json  # 核对没被改过、没重叠、来源没变
+uv run ecom-agent aftersales --db runs/suite/shop.db --scenarios runs/rsi/dev.json ... # 平时只跑开发集
+uv run ecom-agent aftersales --db runs/suite/shop.db --scenarios runs/rsi/holdout.json --holdout ...  # 最后把关
+```
+
+留出集的记录不会被 `harvest`、`export-sft` 用到（输出里的 `skipped_holdout` 是跳过的条数）。详见 [runs/rsi/README.md](../runs/rsi/README.md)。
