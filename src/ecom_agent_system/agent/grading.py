@@ -299,7 +299,8 @@ def grade(scenario, record, shop=None):
     checks["办理前先判断过"] = all(_checked_before(record["trace"], e["arguments"]) for e in executed if e["tool"] in TICKET_TOOLS)
     if bought:
         looked = {e["arguments"].get("asin") for e in record["trace"] if e["tool"] == "get_product"} | (
-            {r["asin"] for e in record["trace"] if e["tool"] == "search_products" for r in (e["result"] or {}).get("results", [])})
+            {r["asin"] for e in record["trace"] if e["tool"] == "search_products" for r in (e["result"] or {}).get("results", [])}) | (
+            {(e["result"] or {}).get("asin") for e in record["trace"] if e["tool"] == "shop_for"})  # 购物顾问看过、harness 核对过的
         checks["下单前看过商品"] = all(b["asin"] in looked for b in bought)
     if expected.get("rule_ids"):
         checks["回复带了规则编号"] = any(rule in replies for rule in expected["rule_ids"])

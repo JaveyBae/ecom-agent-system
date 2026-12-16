@@ -14,8 +14,8 @@ T0 = datetime(2026, 10, 1, 10, 0, 0)
 def test_the_built_in_versions_keep_their_fingerprints():
     # 指纹变了就是措辞变了：先确认是有意改的，再更新这里，并在运行记录里用新指纹对比
     assert available() == ["v1", "v2"]
-    assert load_prompt().describe() == {"id": "v2", "sha": "450af363ba89"}
-    assert load_prompt(legacy=True).describe() == {"id": "v1", "sha": "1dc2a37a00a1"}
+    assert load_prompt().describe() == {"id": "v2", "sha": "e0474c16e23a"}
+    assert load_prompt(legacy=True).describe() == {"id": "v1", "sha": "557e92691d1d"}
     assert load_prompt("v1").base == "v2"
 
 
@@ -71,7 +71,7 @@ def test_records_say_which_prompt_they_ran_with(shop, knowledge_base, tmp_path):
     scenario = {"scenario_id": "s1", "kind": "return", "order_id": None, "user_id": "U000001", "now": fmt(T0), "opening": "在吗",
                 "follow_ups": [], "accept": [], "expected": {"tickets": [], "transfer": False}}
     record, = run_scenarios(shop, knowledge_base, [scenario], Silent(), tmp_path / "a.jsonl")
-    assert record["prompt"] == {"id": "v2", "sha": "450af363ba89"}
+    assert record["prompt"] == {"id": "v2", "sha": "e0474c16e23a"}
     legacy, = run_scenarios(shop, knowledge_base, [{**scenario, "scenario_id": "s2"}], Silent(), tmp_path / "b.jsonl", legacy=True)
     assert legacy["prompt"]["id"] == "v1" and "要先问清具体问题" in legacy["messages"][0]["content"]
 

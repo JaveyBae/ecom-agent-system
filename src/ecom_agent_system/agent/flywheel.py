@@ -15,7 +15,7 @@ from __future__ import annotations
 import copy
 
 from ecom_agent_system.agent.split import is_holdout
-from ecom_agent_system.agent.tools import CONSULT_LEGAL, SHOPPING_SCHEMAS, TOOL_SCHEMAS
+from ecom_agent_system.agent.tools import offered_tools
 
 
 def customer_lines(record):
@@ -60,14 +60,7 @@ def merge_scenarios(base, extra):
 
 def tool_schemas_for(record):
     """这段对话当时给模型看的工具表，按记录里的设置重建。"""
-    tools = list(TOOL_SCHEMAS)
-    if not record.get("kb", True):
-        tools = [t for t in tools if t["function"]["name"] != "search_policy"]
-    elif "legal" in (record.get("agents") or []):
-        tools = [CONSULT_LEGAL if t["function"]["name"] == "search_policy" else t for t in tools]
-    if record.get("shopping"):
-        tools += SHOPPING_SCHEMAS
-    return tools
+    return offered_tools(kb=record.get("kb", True), agents=record.get("agents") or [], shopping=bool(record.get("shopping")))
 
 
 def export_sft(records, *, include_failed=False):

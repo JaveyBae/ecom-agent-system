@@ -23,7 +23,8 @@ import yaml
 PROMPTS_DIR = Path(__file__).resolve().parent
 DEFAULT = "v2"
 LEGACY = "v1"
-FIELDS = ("template", "role_cs", "role_both", "shopping_rule", "rule3", "rule4", "law_with_kb", "law_without_kb", "law_with_advisor")
+FIELDS = ("template", "role_cs", "role_both", "shopping_rule", "shopping_rule_with_shopper", "rule3", "rule4", "law_with_kb",
+          "law_without_kb", "law_with_advisor")
 # template 里允许的占位符；代码按这些名字填，多出来的名字在加载时就报错，不等到跑对话才发现
 PLACEHOLDERS = {"role", "now", "name", "tier", "profile", "lookup", "rule3", "rule4", "auto_limit", "escalate", "law", "shopping"}
 
