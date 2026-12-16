@@ -138,3 +138,19 @@ def test_a_holdout_run_is_logged_once_it_finishes(suite, tmp_path):
           "--baseline", "silent", "--no-kb", "--holdout", "--label", "gate"])
     uses = [json.loads(line) for line in (tmp_path / "rsi" / "holdout-uses.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(uses) == 1 and uses[0]["records"] == 2 and uses[0]["label"] == "gate" and uses[0]["prompt"]["id"] == "v2"
+
+
+def test_the_improve_loop_runs_aftersales_in_parallel_shards(suite, tmp_path):
+    from ecom_agent_system.agent.improve import run_aftersales
+    from ecom_agent_system.agent.prompts import load_prompt
+
+    directory, scenarios = suite
+    path = tmp_path / "scenarios.json"
+    path.write_text(json.dumps(scenarios[:3], ensure_ascii=False), encoding="utf-8")
+    records = run_aftersales(db=directory / "suite.db", scenarios=path, out=tmp_path / "out.jsonl", prompt=load_prompt().source,
+                             trials=2, agent_args=["--baseline", "silent", "--no-kb"], jobs=2, label="rsi-test")
+    assert len(records) == 6 and len((tmp_path / "out.jsonl").read_text(encoding="utf-8").splitlines()) == 6
+    assert {r["prompt"]["id"] for r in records} == {"v2"}
+    only = run_aftersales(db=directory / "suite.db", scenarios=path, out=tmp_path / "only.jsonl", prompt=load_prompt().source,
+                          trials=1, agent_args=["--baseline", "silent", "--no-kb"], jobs=4, only=[scenarios[0]["scenario_id"]])
+    assert [r["scenario"]["scenario_id"] for r in only] == [scenarios[0]["scenario_id"]]

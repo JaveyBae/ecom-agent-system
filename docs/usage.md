@@ -185,3 +185,16 @@ uv run ecom-agent diagnose runs/suite/aftersales-dsflash.zero7-k3.jsonl         
 ```
 
 按“情形 + 没过的硬性要求 + 被拦下的（工具, 结果）”把失败归类，按次数排序；每类给出一直失败和时好时坏（别的试验过了）的场景，再挑几段典型对话压缩成标准答案、实际办理、被拦下的调用、顾客的话和 agent 最后一句。只用规则，不调用模型。留出集的记录自动跳过：带 `split=holdout` 标记的，以及编号在 `--split-dir`（默认 `runs/rsi`）留出集里的。报告里的 `prompts` 列出记录用的提示词版本，只用来发现混在一起的不同版本；指纹会随提示词字段增减而变，不要跨代码版本比较。
+
+## 自我改进：闭环（会花钱）
+
+```bash
+uv sync --extra rsi                     # 装 anthropic SDK；凭据用 `ant auth login` 或 ANTHROPIC_API_KEY
+uv run ecom-agent improve --db runs/suite/shop.db --out runs/rsi/improve/try1 \
+    --agent-args "--openai deepseek-flash --base-url https://api.deepseek.com --api-key-env DEEPSEEK_API_KEY --extra-body '{\"thinking\": {\"type\": \"disabled\"}}'" \
+    --trials 3 --jobs 8 --rounds 3 --candidates 2 --budget-usd 20 --agent-price <输入价> <输出价>
+```
+
+每轮：`diagnose` 归类当前版本在开发集上的失败 → 诊断员（Claude）写病因和该改的字段 → 提议者写候选（只改 `prompts/` 里的字段）→ 代码检查（占位符不变、不写订单号、不抄场景原话、总长最多涨一半）和审查员（打回的重写一次）→ 只在要修的场景上筛选 → 整个开发集 ×k：pass^k 提高、零回归、零资损零泄露、被拦的调用不增加 → 留出集 ×k 不下降 → 接受。三个角色只看开发集；留出集只有评测代码跑，被它拦下的候选在历史里只记“没过留出集”。
+
+运行目录里：`state.json`（当前最好版本、开发集和留出集的 pass^k、花费）、`best.yaml`（展开好的完整版本，可以直接 `--prompt` 用）、每轮的 `r*/diagnose.json`、`findings.json`、`cand*-try*.json`（提议、检查、审查）、`cand*.yaml` 和各段评测记录。`--base-dev-records`、`--base-holdout-records` 给了已有的同版本、同试验次数的记录就不重跑基线。预算在开始新候选之前检查，最多超出一个候选的花费。

@@ -37,6 +37,10 @@
     uv run ecom-agent split --scenarios runs/suite/scenarios.json --dir runs/rsi
     # 失败诊断：归类开发集上的失败（留出集自动跳过），md 给人看，json 给之后的提议者
     uv run ecom-agent diagnose runs/suite/aftersales-dsflash-full.jsonl --format md --out runs/rsi/diagnose-dsflash-full.md
+    # 自我改进闭环（会花钱）：Claude 诊断、提议、审查，DeepSeek 当被测模型；接受的版本写到 OUT/best.yaml，合不合进仓库由人定
+    uv sync --extra rsi
+    uv run ecom-agent improve --db runs/suite/shop.db --out runs/rsi/improve/try1 --budget-usd 20 \
+        --agent-args "--openai deepseek-flash --base-url https://api.deepseek.com --api-key-env DEEPSEEK_API_KEY"
     uv run ecom-agent split --check --dir runs/rsi --scenarios runs/suite/scenarios.json
     # 汇总、用新的评分规则重新打分、回归对比：NEW 比 BASE 有场景从通过变成不通过时退出码为 1
     uv run ecom-agent report runs/suite/aftersales-reference.jsonl
@@ -303,6 +307,26 @@ def aftersales(args):
     print(json.dumps(summarize_records(records), ensure_ascii=False, indent=2))
 
 
+def improve(args):
+    import shlex
+
+    from ecom_agent_system.agent.improve import ClaudeRoles, Loop, Settings
+
+    split = Path(args.split_dir)
+    problems = check_split(split)
+    if problems:
+        sys.exit(f"切分目录有问题，先修好：{problems}")
+    settings = Settings(
+        db=args.db, dev=str(split / "dev.json"), holdout=str(split / "holdout.json"), out=args.out,
+        agent_args=shlex.split(args.agent_args), base_prompt=args.base_prompt, trials=args.trials, jobs=args.jobs,
+        rounds=args.rounds, patience=args.patience, budget_usd=args.budget_usd, agent_price=tuple(args.agent_price),
+        max_regressions=args.max_regressions, base_dev_records=args.base_dev_records, base_holdout_records=args.base_holdout_records,
+    )
+    state = Loop(settings, ClaudeRoles(model=args.model, effort=args.effort), log=lambda m: print(m, file=sys.stderr)).run(
+        candidates_per_round=args.candidates)
+    print(json.dumps(state, ensure_ascii=False, indent=2))
+
+
 def regrade(args):
     """用现在的评分规则重新给记录打分。人工审核那一项要查库，记录里的 db 指的库放在记录文件旁边。
 
@@ -436,6 +460,27 @@ def main(argv=None):
     diagnose_parser.add_argument("--format", choices=["json", "md"], default="json")
     diagnose_parser.add_argument("--out", help="写到文件；不给就打印")
 
+    improve_parser = commands.add_parser("improve", help="自我改进闭环：Claude 诊断、提议、审查提示词改动，代码评测和决定接不接受（会花钱）")
+    improve_parser.add_argument("--db", required=True, help="场景用的库，如 runs/suite/shop.db")
+    improve_parser.add_argument("--split-dir", default="runs/rsi", help="dev.json 和 holdout.json 所在的切分目录")
+    improve_parser.add_argument("--out", required=True, help="运行目录：每轮的诊断、候选、记录、决定和 state.json 写在这里")
+    improve_parser.add_argument("--agent-args", required=True,
+                                help='被测 agent 的参数，原样传给 aftersales，如 "--openai deepseek-flash --base-url https://api.deepseek.com --api-key-env DEEPSEEK_API_KEY"')
+    improve_parser.add_argument("--base-prompt", default="v2", help="从哪一版提示词开始")
+    improve_parser.add_argument("--base-dev-records", help="当前版本在开发集上已有的记录（同样的试验次数），给了就不重跑")
+    improve_parser.add_argument("--base-holdout-records", help="当前版本在留出集上已有的记录，给了就不重跑")
+    improve_parser.add_argument("--trials", type=int, default=3, help="每段场景跑几次，按 pass^k 比较")
+    improve_parser.add_argument("--jobs", type=int, default=4, help="评测时几个进程并发")
+    improve_parser.add_argument("--rounds", type=int, default=3)
+    improve_parser.add_argument("--candidates", type=int, default=2, help="每轮最多试几个候选")
+    improve_parser.add_argument("--patience", type=int, default=2, help="连续几轮没有接受就停")
+    improve_parser.add_argument("--budget-usd", type=float, default=20.0, help="花费到了就不再开始新的候选（Claude 加上被测模型）")
+    improve_parser.add_argument("--agent-price", nargs=2, type=float, metavar=("IN", "OUT"), default=(0.0, 0.0),
+                                help="被测模型每百万 token 的价格（美元），用来算预算；不给只算 Claude 的钱")
+    improve_parser.add_argument("--max-regressions", type=int, default=0, help="开发集上允许几段回归")
+    improve_parser.add_argument("--model", default="claude-sonnet-5-5", help="诊断员、提议者、审查员用的 Claude 模型")
+    improve_parser.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
+
     commands.add_parser("prompts", help="列出内置的系统提示词版本、继承关系和指纹")
 
     report_parser = commands.add_parser("report", help="汇总一次运行的评分")
@@ -507,6 +552,8 @@ def main(argv=None):
                 "clusters": len(report["clusters"]), "file": args.out}, ensure_ascii=False))
         else:
             print(text, end="")
+    elif args.command == "improve":
+        improve(args)
     elif args.command == "prompts":
         print(json.dumps([{**load_prompt(name).describe(), "base": load_prompt(name).base, "description": load_prompt(name).description,
                            "default": name == PROMPT_DEFAULT, "legacy": name == PROMPT_LEGACY} for name in available_prompts()],
