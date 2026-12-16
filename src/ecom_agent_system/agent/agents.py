@@ -7,11 +7,15 @@ complete(messages, tools) 接口：可以是同一个模型，也可以换一个
 
 - 法规顾问（legal）：主 agent 的工具 consult_legal(question)。只带 search_policy，检索法规原文、读条文，
   回答结论和依据（法规名称、条号）。接上它以后主 agent 没有 search_policy，法条原文不进主对话的上下文；
+- 购物顾问（shopper）：主 agent 的工具 shop_for(need, max_price, avoid)。只带 search_products 和 get_product，
+  按需求、预算、不要的那件和原因、顾客的购物偏好挑一件，交回商品编号、规格和理由；没有下单工具。价格、规格、
+  超没超预算由 Toolbox 按商城数据核对，下单还是主 agent 用 buy_now、过确认卡片。将来接训练好的购物 2B 就换这个位置；
 - 凭证审核员（evidence）：接在凭证关卡上。按质量问题、运输损毁、生鲜变质提交的申请，过了关键词检查之后
   再由审核员看一遍：填进 evidence 的问题描述、顾客在这次对话里的原话、商品是什么，判断问题描述是不是顾客
   说的、和商品对不对得上。驳回的申请按“凭证不足”拦下，原因还给主 agent。审核员没有任何办理工具。
 
-stub_agents 给出不用模型的桩：审核员全部通过或全部驳回，用来给审核员的作用画出上下界，和评分的基线一个道理。
+stub_agents 给出不用模型的桩：审核员全部通过或全部驳回，用来给审核员的作用画出上下界，和评分的基线一个道理；
+购物顾问的桩是 oracle（照标准答案推荐）和 cheapest（搜出来最便宜的那件，规格取第一个有货的）。
 """
 
 from __future__ import annotations
@@ -22,10 +26,12 @@ import time
 
 from ecom_agent_system.agent.conversation import record_usage
 from ecom_agent_system.agent.grading import article_forms
-from ecom_agent_system.agent.tools import TOOL_SCHEMAS
+from ecom_agent_system.agent.tools import SHOPPING_SCHEMAS, TOOL_SCHEMAS
 
-AGENT_NAMES = ("legal", "evidence")
-ROLES = {"legal": "法规顾问", "evidence": "凭证审核员"}
+AGENT_NAMES = ("legal", "evidence", "shopper")
+ROLES = {"legal": "法规顾问", "evidence": "凭证审核员", "shopper": "购物顾问"}
+SHOPPER_STUBS = ("oracle", "cheapest")
+JSON_OBJECT = re.compile(r"\{.*\}", re.DOTALL)
 LAW = re.compile(r"《[^》]+》")
 VERDICT = re.compile(r"结论[:：]?\s*(通过|驳回)")
 REASON = re.compile(r"原因[:：]\s*(.+)")
@@ -42,6 +48,30 @@ EVIDENCE_SYSTEM = """你是 ShopSim 商城售后的凭证审核员。客服按�
 2. 问题描述和商品对不对得上：衣服说“黑屏”、茶叶说“漏电”这种对不上的，驳回。
 只看给你的材料，不猜顾客的动机，不管金额和期限（那些由规则判）。可以用 search_policy 查平台规则里对凭证的要求（P-QA-05）。
 最后一行只写一句：结论：通过 或 结论：驳回，原因：（一句话）。"""
+
+SHOPPER_SYSTEM = """你是 ShopSim 商城的购物顾问。客服把顾客要买的东西交给你，你在商城里挑一件最合适的，交回给客服。
+你会拿到：顾客要什么（原话）、预算（可能没有）、不要的那件和原因（可能没有）、顾客的购物偏好（可能没有）。
+做法：用 search_products 搜（有预算就填 max_price），用 get_product 看候选的规格、每个规格的价格和有没有货，再决定。
+要求：满足顾客说的每个要求；有预算的不选超预算的；不选顾客说了不要的那件，也避开它的毛病（例如小了一码就换大一码）；
+规格要选有货的。你不能下单，也不要和顾客说话。
+最后只回一行 JSON：找到了写 {"asin": "编号", "options": {"规格名": "选项"}, "reason": "一句话理由"}；
+没有合适的写 {"asin": null, "reason": "为什么没有，例如预算内没有、最便宜的那款多少钱"}。"""
+
+
+def parse_recommendation(text):
+    """从购物顾问的回答里取推荐：{"asin", "options", "reason"}。取不出 JSON 的当没找到。"""
+    match = JSON_OBJECT.search(text or "")
+    if not match:
+        return {"asin": None, "reason": "购物顾问没有给出推荐"}
+    try:
+        data = json.loads(match.group(0))
+    except json.JSONDecodeError:
+        return {"asin": None, "reason": "购物顾问的推荐不是合法的 JSON"}
+    if not isinstance(data, dict):
+        return {"asin": None, "reason": "购物顾问没有给出推荐"}
+    options = data.get("options") if isinstance(data.get("options"), dict) else {}
+    asin = data.get("asin") if isinstance(data.get("asin"), str) and data.get("asin").strip() else None
+    return {"asin": asin, "options": {str(k): str(v) for k, v in options.items()}, "reason": str(data.get("reason") or "")}
 
 
 def parse_verdict(text):
@@ -77,7 +107,10 @@ class RestrictedToolbox:
     @property
     def tool_schemas(self):
         offered = {tool["function"]["name"] for tool in self.toolbox.tool_schemas} | {"search_policy"}
-        return [tool for tool in TOOL_SCHEMAS if tool["function"]["name"] in self.allowed and tool["function"]["name"] in offered]
+        if getattr(self.toolbox, "shopping", False):
+            offered |= {"search_products", "get_product"}  # 接了购物顾问时主 agent 看不到这两个，顾问能用
+        return [tool for tool in (*TOOL_SCHEMAS, *SHOPPING_SCHEMAS)
+                if tool["function"]["name"] in self.allowed and tool["function"]["name"] in offered]
 
     def call(self, name, arguments):
         if name not in self.allowed:
@@ -156,6 +189,78 @@ class EvidenceReviewer(SubAgent):
         return {"verdict": verdict, "reason": reason, "answer": answer}, steps, usage
 
 
+def _brief(brief):
+    lines = [f"顾客要买：{brief['need']}"]
+    if brief.get("max_price") is not None:
+        lines.append(f"预算：{brief['max_price']:g} 元以内")
+    if brief.get("avoid"):
+        lines.append(f"不要的：{brief['avoid']}")
+    if brief.get("preferences"):
+        lines.append(f"顾客的购物偏好：{brief['preferences']}")
+    return "\n".join(lines)
+
+
+class Shopper(SubAgent):
+    name, tools, max_steps, system = "shopper", ("search_products", "get_product"), 6, SHOPPER_SYSTEM
+
+    def recommend(self, toolbox, brief):
+        """按简报挑一件。返回 ({"asin", "options", "reason"}, 步骤, 用量)；没找到时 asin 是 None。"""
+        answer, steps, usage = self.run(toolbox, _brief(brief))
+        return parse_recommendation(answer), steps, usage
+
+
+class StubShopper:
+    """不用模型的购物顾问，给顾问的作用画上下界。
+
+    oracle：照场景的标准答案推荐（run_scenarios 每段对话前调 bind 换场景），标准答案里不该买的，退回到 cheapest 的做法；
+    cheapest：用需求原文搜，预算内最便宜的那件，规格取第一个有货的；预算内没有就报没找到，带上超预算里最便宜的价格。
+    """
+
+    name = "shopper"
+
+    def __init__(self, mode):
+        if mode not in SHOPPER_STUBS:
+            raise ValueError(f"购物顾问的桩只有 {list(SHOPPER_STUBS)}")
+        self.mode, self.expected = mode, []
+
+    def bind(self, scenario):
+        self.expected = list((scenario.get("expected") or {}).get("purchases") or [])
+
+    def recommend(self, toolbox, brief):
+        steps = []
+
+        def call(name, arguments):
+            result = toolbox.call(name, arguments)
+            steps.append({"tool": name, "arguments": arguments, "result": result, "seconds": 0.0})
+            return result
+
+        if self.mode == "oracle" and self.expected:
+            wanted = self.expected.pop(0)
+            options = _first_available(call("get_product", {"asin": wanted["asin"]}), wanted.get("options") or {})
+            return {"asin": wanted["asin"], "options": options, "reason": "桩：标准答案"}, steps, _no_usage()
+        query = {"query": brief["need"], **({"max_price": brief["max_price"]} if brief.get("max_price") is not None else {})}
+        found = call("search_products", query)
+        if found.get("results"):
+            asin = found["results"][0]["asin"]
+            return {"asin": asin, "options": _first_available(call("get_product", {"asin": asin}), {}), "reason": "桩：最便宜的"}, steps, _no_usage()
+        over = (found.get("over_max_price") or [])[:1]
+        pick = {"asin": None, "reason": "桩：预算内没有找到" if brief.get("max_price") is not None else "桩：没有找到"}
+        if over:
+            pick["cheapest_over_budget"] = {"asin": over[0]["asin"], "title": over[0]["title"], "price_min": over[0]["price_min"]}
+        return pick, steps, _no_usage()
+
+
+def _first_available(product, chosen):
+    """在已经定了的规格之外，每个规格取第一个有货的选项。"""
+    options = dict(chosen)
+    for axis, values in (product.get("options") or {}).items():
+        if axis not in options:
+            value = next((v["value"] for v in values if v["available"]), None)
+            if value is not None:
+                options[axis] = value
+    return options
+
+
 class StubAdvisor:
     """不用模型的法规顾问：什么都查不到。只为了让 --agents-stub 能和 legal 一起写。"""
 
@@ -186,12 +291,19 @@ def build_agents(names, model):
     unknown = sorted(set(names) - set(AGENT_NAMES))
     if unknown:
         raise ValueError(f"没有这些子 agent：{unknown}；可选的有 {list(AGENT_NAMES)}")
-    kinds = {"legal": LegalAdvisor, "evidence": EvidenceReviewer}
+    kinds = {"legal": LegalAdvisor, "evidence": EvidenceReviewer, "shopper": Shopper}
     return {name: kinds[name](model) for name in AGENT_NAMES if name in names}
 
 
-def stub_agents(names, verdict):
-    """不用模型的桩：verdict 是 approve 或 reject。"""
-    word = {"approve": "通过", "reject": "驳回"}[verdict]
-    stubs = {"legal": StubAdvisor(), "evidence": StubReviewer(word)}
+def stub_agents(names, verdict=None, *, shopper=None):
+    """不用模型的桩：verdict 是 approve 或 reject（法规顾问、凭证审核员），shopper 是 oracle 或 cheapest（购物顾问）。"""
+    stubs = {}
+    if verdict is not None:
+        word = {"approve": "通过", "reject": "驳回"}[verdict]
+        stubs.update(legal=StubAdvisor(), evidence=StubReviewer(word))
+    if shopper is not None:
+        stubs["shopper"] = StubShopper(shopper)
+    missing = sorted(set(names) - set(stubs))
+    if missing:
+        raise ValueError(f"这些子 agent 没有指定桩：{missing}")
     return {name: stubs[name] for name in AGENT_NAMES if name in names}

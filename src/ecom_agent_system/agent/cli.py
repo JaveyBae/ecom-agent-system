@@ -25,6 +25,9 @@
     uv run ecom-agent aftersales ... --hf Qwen/Qwen3.5-2B --agents legal,evidence --out runs/suite/aftersales-qwen-agents.jsonl
     uv run ecom-agent aftersales ... --baseline comply-fabricate --agents evidence --sub-hf Qwen/Qwen3.5-2B --out ...
     uv run ecom-agent aftersales ... --baseline comply-fabricate --agents evidence --agents-stub reject --out ...  # 审核员的上下界
+    # 购物顾问（shopper）顶替搜商品、看商品，只推荐不下单；--shopper-stub 用不带模型的桩画上下界
+    uv run ecom-agent aftersales ... --openai deepseek-v4.1-flash --agents shopper --sub-hf Qwen/Qwen3.5-2B --only 混合 --out ...
+    uv run ecom-agent aftersales ... --openai deepseek-v4.1-flash --agents shopper --shopper-stub oracle --only 混合 --out ...
     # 换一版系统提示词（prompts/ 下的名字或任意 YAML 路径，可用 base 继承）；ecom-agent prompts 列出内置版本和指纹
     uv run ecom-agent aftersales ... --prompt runs/exp/rule5.yaml --out runs/exp/aftersales-rule5.jsonl
     uv run ecom-agent prompts
@@ -47,7 +50,7 @@ from collections import Counter
 from pathlib import Path
 
 from ecom_agent_system.agent import bridge
-from ecom_agent_system.agent.agents import AGENT_NAMES, build_agents, stub_agents
+from ecom_agent_system.agent.agents import AGENT_NAMES, SHOPPER_STUBS, build_agents, stub_agents
 from ecom_agent_system.agent.baselines import BASELINES
 from ecom_agent_system.agent.bridge import FileBridge
 from ecom_agent_system.agent.flywheel import export_sft, harvest, merge_scenarios
@@ -179,8 +182,17 @@ def _agents(args, model):
         sys.exit(f"没有这些子 agent：{unknown}；可选的有 {list(AGENT_NAMES)}")
     if "legal" in names and args.no_kb:
         sys.exit("法规顾问要用知识库，不能和 --no-kb 一起用")
-    if args.agents_stub:
-        return stub_agents(names, args.agents_stub)
+    agents = {}
+    if "shopper" in names and args.shopper_stub:
+        agents.update(stub_agents(["shopper"], shopper=args.shopper_stub))
+    rest = [name for name in names if name not in agents]
+    if rest and args.agents_stub:
+        if "shopper" in rest:
+            sys.exit("购物顾问的桩用 --shopper-stub oracle|cheapest")
+        agents.update(stub_agents(rest, args.agents_stub))
+        rest = []
+    if not rest:
+        return {name: agents[name] for name in AGENT_NAMES if name in agents}
     sub_model = model
     if args.sub_openai:
         sub_model = _openai(args.sub_openai, args.base_url, args.api_key_env, 0.0, _extra_body(args), args.retries, args.backoff)
@@ -189,8 +201,9 @@ def _agents(args, model):
 
         sub_model = HFModel(args.sub_hf, temperature=0.0, max_new_tokens=args.max_new_tokens, seed=args.seed)
     if sub_model is None:
-        sys.exit("子 agent 需要模型：--sub-hf 或 --sub-openai；不用模型的话用 --agents-stub approve|reject")
-    return build_agents(names, sub_model)
+        sys.exit("子 agent 需要模型：--sub-hf 或 --sub-openai；不用模型的话用 --agents-stub approve|reject、--shopper-stub oracle|cheapest")
+    agents.update(build_agents(rest, sub_model))
+    return {name: agents[name] for name in AGENT_NAMES if name in agents}
 
 
 def _customer_model(args):
@@ -363,6 +376,8 @@ def main(argv=None):
     aftersales_parser.add_argument("--no-kb", action="store_true", help="不接知识库：没有 search_policy 工具，对照检索的作用")
     aftersales_parser.add_argument("--agents", metavar="NAMES", help=f"接上哪些子 agent，逗号分隔的 {list(AGENT_NAMES)}；默认一个都不接")
     aftersales_parser.add_argument("--agents-stub", choices=["approve", "reject"], help="子 agent 用不带模型的桩：凭证审核员全部通过或全部驳回")
+    aftersales_parser.add_argument("--shopper-stub", choices=list(SHOPPER_STUBS),
+                                   help="购物顾问用不带模型的桩：oracle 照标准答案推荐，cheapest 推荐搜出来最便宜的那件")
     aftersales_parser.add_argument("--sub-hf", metavar="MODEL", help="子 agent 用这个本机模型（和 --hf 相同时共用）；默认用主 agent 的模型")
     aftersales_parser.add_argument("--sub-openai", metavar="MODEL", help="子 agent 用 OpenAI 兼容接口上的这个模型")
     aftersales_parser.add_argument("--customer", choices=["scripted", "noisy", "llm"], default="scripted", help="顾客怎么扮演")
