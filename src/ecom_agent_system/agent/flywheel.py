@@ -75,6 +75,7 @@ def export_sft(records, *, include_failed=False):
         for message in record["messages"]:
             message = copy.deepcopy(message)
             message.pop("reasoning_content", None)
+            message.pop("anthropic_content", None)  # Claude 后端的原始内容块，训练数据里不要
             messages.append(message)
         examples.append({
             "scenario_id": record["scenario"]["scenario_id"], "kind": record["scenario"]["kind"],
