@@ -176,3 +176,12 @@ uv run ecom-agent aftersales --db runs/suite/shop.db --scenarios runs/rsi/holdou
 ```
 
 留出集的记录不会被 `harvest`、`export-sft` 用到（输出里的 `skipped_holdout` 是跳过的条数）。详见 [runs/rsi/README.md](../runs/rsi/README.md)。
+
+## 自我改进：失败诊断
+
+```bash
+uv run ecom-agent diagnose runs/suite/aftersales-dsflash-full.jsonl --format md --out runs/rsi/diagnose-dsflash-full.md
+uv run ecom-agent diagnose runs/suite/aftersales-dsflash.zero7-k3.jsonl            # JSON，给之后的提议者读
+```
+
+按“情形 + 没过的硬性要求 + 被拦下的（工具, 结果）”把失败归类，按次数排序；每类给出一直失败和时好时坏（别的试验过了）的场景，再挑几段典型对话压缩成标准答案、实际办理、被拦下的调用、顾客的话和 agent 最后一句。只用规则，不调用模型。留出集的记录自动跳过：带 `split=holdout` 标记的，以及编号在 `--split-dir`（默认 `runs/rsi`）留出集里的。报告里的 `prompts` 列出记录用的提示词版本，只用来发现混在一起的不同版本；指纹会随提示词字段增减而变，不要跨代码版本比较。

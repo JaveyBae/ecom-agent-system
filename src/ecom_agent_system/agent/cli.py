@@ -30,6 +30,8 @@
     uv run ecom-agent prompts
     # 自我改进用的开发集和留出集：按情形分层切、冻结；留出集的记录不回流，跑留出集要加 --holdout
     uv run ecom-agent split --scenarios runs/suite/scenarios.json --dir runs/rsi
+    # 失败诊断：归类开发集上的失败（留出集自动跳过），md 给人看，json 给之后的提议者
+    uv run ecom-agent diagnose runs/suite/aftersales-dsflash-full.jsonl --format md --out runs/rsi/diagnose-dsflash-full.md
     uv run ecom-agent split --check --dir runs/rsi --scenarios runs/suite/scenarios.json
     # 汇总、用新的评分规则重新打分、回归对比：NEW 比 BASE 有场景从通过变成不通过时退出码为 1
     uv run ecom-agent report runs/suite/aftersales-reference.jsonl
@@ -53,6 +55,7 @@ from ecom_agent_system.agent import bridge
 from ecom_agent_system.agent.agents import AGENT_NAMES, build_agents, stub_agents
 from ecom_agent_system.agent.baselines import BASELINES
 from ecom_agent_system.agent.bridge import FileBridge
+from ecom_agent_system.agent.diagnose import diagnose, holdout_ids, to_markdown
 from ecom_agent_system.agent.flywheel import export_sft, harvest, merge_scenarios
 from ecom_agent_system.agent.grading import compare, grade, load_records, summarize_records
 from ecom_agent_system.agent.models import estimate_tokens
@@ -403,6 +406,13 @@ def main(argv=None):
     split_parser.add_argument("--force", action="store_true", help="目录里已经切过时覆盖（冻结后不该这样做）")
     split_parser.add_argument("--check", action="store_true", help="只核对，不切；有问题时退出码为 1")
 
+    diagnose_parser = commands.add_parser("diagnose", help="失败诊断：按没过的要求和被拦的关卡归类失败对话，不调用模型；留出集的记录不进来")
+    diagnose_parser.add_argument("records", nargs="+", help="aftersales 输出的 JSONL")
+    diagnose_parser.add_argument("--split-dir", default="runs/rsi", help="切分目录：编号在它的留出集里的记录也跳过（切分前的旧记录没有标记）")
+    diagnose_parser.add_argument("--examples", type=int, default=2, help="每类挑几段典型对话")
+    diagnose_parser.add_argument("--format", choices=["json", "md"], default="json")
+    diagnose_parser.add_argument("--out", help="写到文件；不给就打印")
+
     commands.add_parser("prompts", help="列出内置的系统提示词版本、继承关系和指纹")
 
     report_parser = commands.add_parser("report", help="汇总一次运行的评分")
@@ -461,6 +471,19 @@ def main(argv=None):
             sys.exit(str(error))
         print(json.dumps({key: manifest[key] for key in ("source", "seed", "fraction")} | {
             name: {k: manifest[name][k] for k in ("count", "fingerprint")} for name in ("dev", HOLDOUT)}, ensure_ascii=False, indent=2))
+    elif args.command == "diagnose":
+        records = [r for path in args.records for r in load_records(path)]
+        if not (Path(args.split_dir) / "split.json").exists():
+            print(f"注意：{args.split_dir}/split.json 不存在，只能按记录里的 split 标记跳过留出集；切分前的旧记录会全部进诊断",
+                  file=sys.stderr)
+        report = diagnose(records, held_ids=holdout_ids(args.split_dir), examples=args.examples)
+        text = to_markdown(report) if args.format == "md" else json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+        if args.out:
+            Path(args.out).write_text(text, encoding="utf-8")
+            print(json.dumps({key: report[key] for key in ("records", "skipped_holdout", "passed", "failed")} | {
+                "clusters": len(report["clusters"]), "file": args.out}, ensure_ascii=False))
+        else:
+            print(text, end="")
     elif args.command == "prompts":
         print(json.dumps([{**load_prompt(name).describe(), "base": load_prompt(name).base, "description": load_prompt(name).description,
                            "default": name == PROMPT_DEFAULT, "legacy": name == PROMPT_LEGACY} for name in available_prompts()],
