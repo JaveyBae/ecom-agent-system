@@ -17,13 +17,15 @@ from ecom_agent_system.shop.db import fmt
 
 MAX_STEPS = 12  # 每次回复顾客之前，最多调用几次工具
 
-def system_prompt(shop, user_id, now, *, memory=True, knowledge=True, advisor=False, legacy=False, shopping=False, prompt=None):
+def system_prompt(shop, user_id, now, *, memory=True, knowledge=True, advisor=False, legacy=False, shopping=False, shopper=False,
+                  prompt=None):
     """拼出系统提示词。措辞来自 prompts/ 下的版本文件：prompt 是 load_prompt 的结果，为空时用当前版本，legacy=True 时用旧版。"""
     texts = (prompt or load_prompt(legacy=legacy)).texts
     user = shop.get_user(user_id)
     law = texts["law_with_advisor"] if advisor and knowledge else (texts["law_with_kb"] if knowledge else texts["law_without_kb"])
     return texts["template"].format(
-        role=texts["role_both"] if shopping else texts["role_cs"], shopping=texts["shopping_rule"] if shopping else "",
+        role=texts["role_both"] if shopping else texts["role_cs"],
+        shopping=(texts["shopping_rule_with_shopper"] if shopper else texts["shopping_rule"]) if shopping else "",
         rule3=texts["rule3"], rule4=texts["rule4"],
         now=fmt(now)[:16], name=user["name"], tier=user["tier"],
         profile=customer_profile(shop, user_id, now) + "\n" if memory else "",
@@ -42,9 +44,10 @@ def run_conversation(toolbox, model, customer, *, max_steps=MAX_STEPS, memory=Tr
     knowledge = toolbox.knowledge_base is not None
     advisor = "legal" in getattr(toolbox, "agents", {})
     shopping = bool(getattr(toolbox, "shopping", False))
+    shopper = "shopper" in getattr(toolbox, "agents", {})
     messages = [
         {"role": "system", "content": system_prompt(toolbox.shop, toolbox.user_id, toolbox.now, memory=memory, knowledge=knowledge,
-                                                    advisor=advisor, legacy=legacy, shopping=shopping, prompt=prompt)},
+                                                    advisor=advisor, legacy=legacy, shopping=shopping, shopper=shopper, prompt=prompt)},
         {"role": "user", "content": customer.opening},
     ]
     toolbox.hear(customer.opening)

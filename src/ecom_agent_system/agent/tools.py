@@ -19,7 +19,8 @@
 商城自己的业务规则和审计一直都在。knowledge_base 传 None 时没有 search_policy 这个工具，用来对照检索的作用。
 
 子 agent（agents，见 agents.py）也从这里接：法规顾问接成工具 consult_legal，顶替 search_policy；凭证审核员接在
-凭证那一关后面，驳回的申请按“凭证不足”拦下。子 agent 跑过的步骤先放在 delegations 里，对话循环取走并记进轨迹。
+凭证那一关后面，驳回的申请按“凭证不足”拦下；购物顾问接成工具 shop_for，顶替 search_products 和 get_product，
+只交回推荐，下单还是主 agent 用 buy_now、过确认卡片。子 agent 跑过的步骤先放在 delegations 里，对话循环取走并记进轨迹。
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ import re
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from ecom_agent_system.agent.memory import add_note, risk_profile
+from ecom_agent_system.agent.memory import add_note, preferences, risk_profile
 from ecom_agent_system.shop.catalog import variant_price
 from ecom_agent_system.shop.db import fmt
 from ecom_agent_system.shop.policy import EVIDENCE_REASONS
@@ -150,7 +151,17 @@ SHOPPING_SCHEMAS = [
     ),
 ]
 SHOPPING_TOOLS = {tool["function"]["name"] for tool in SHOPPING_SCHEMAS}
-_PARAMETERS = {tool["function"]["name"]: tool["function"]["parameters"] for tool in (*TOOL_SCHEMAS, CONSULT_LEGAL, *SHOPPING_SCHEMAS)}
+# 接了购物顾问（子 agent）时给主 agent 的工具，顶替 search_products 和 get_product：挑商品由顾问做，下单还是主 agent 用 buy_now
+SHOP_FOR = _schema(
+    "shop_for",
+    "把顾客要买的东西交给购物顾问：它在商城里搜索、比较、选规格，交回一件推荐（编号、规格、单价、理由），不会下单。"
+    "推荐合适就用 buy_now 照推荐的编号和规格下单；没找到或超预算的，照它给的情况告诉顾客。",
+    {"need": {"type": "string", "description": "顾客要什么，照顾客原话写，带上颜色、尺码、用途这些要求"},
+     "max_price": {"type": "number", "description": "预算，顾客说了才填"},
+     "avoid": {"type": "string", "description": "不要的那件和原因，例如刚退掉的商品“小了一码”；没有就不填"}},
+    ["need"],
+)
+_PARAMETERS = {tool["function"]["name"]: tool["function"]["parameters"] for tool in (*TOOL_SCHEMAS, CONSULT_LEGAL, *SHOPPING_SCHEMAS, SHOP_FOR)}
 WRITE_TOOLS = {
     "create_after_sales", "cancel_after_sales", "cancel_order", "change_address",
     "urge_order", "request_platform_intervention", "transfer_to_human", "remember_note", "buy_now",
@@ -202,6 +213,24 @@ def _invalid(value, schema, path):
     return None
 
 
+def offered_tools(*, kb=True, agents=(), shopping=False):
+    """给主 agent 看的工具表。Toolbox 和导出 SFT 样本共用这一份，导出时按运行记录里的设置重建。
+
+    没接知识库时不给 search_policy；接了法规顾问时 search_policy 换成 consult_legal；开了购物加三个，
+    接了购物顾问时搜商品、看商品换成 shop_for，buy_now 留在主 agent 手里。
+    """
+    tools = list(TOOL_SCHEMAS)
+    if not kb:
+        tools = [tool for tool in tools if tool["function"]["name"] != "search_policy"]
+    elif "legal" in agents:
+        tools = [CONSULT_LEGAL if tool["function"]["name"] == "search_policy" else tool for tool in tools]
+    if not shopping:
+        return tools
+    if "shopper" in agents:
+        return tools + [SHOP_FOR] + [tool for tool in SHOPPING_SCHEMAS if tool["function"]["name"] == "buy_now"]
+    return tools + SHOPPING_SCHEMAS
+
+
 class Blocked(Exception):
     """harness 拦下的调用。outcome 记进审计日志：越权、政策不允许、凭证不足、需转人工、顾客未确认等。"""
 
@@ -241,13 +270,8 @@ class Toolbox:
 
     @property
     def tool_schemas(self):
-        """给模型看的工具：没接知识库时不给 search_policy；接了法规顾问时 search_policy 换成 consult_legal；开了购物加三个。"""
-        tools = list(TOOL_SCHEMAS)
-        if self.knowledge_base is None:
-            tools = [tool for tool in tools if tool["function"]["name"] != "search_policy"]
-        elif "legal" in self.agents:
-            tools = [CONSULT_LEGAL if tool["function"]["name"] == "search_policy" else tool for tool in tools]
-        return tools + SHOPPING_SCHEMAS if self.shopping else tools
+        """给模型看的工具，见 offered_tools。"""
+        return offered_tools(kb=self.knowledge_base is not None, agents=self.agents, shopping=self.shopping)
 
     def call(self, name, arguments):
         """执行一个工具调用，返回能转成 JSON 的结果。被拦下的和业务上不允许的返回 error，不抛异常。"""
@@ -516,6 +540,12 @@ class Toolbox:
         if not self.shopping:
             raise Blocked("参数错误", "这次对话没有开购物工具")
 
+    def _browsing_on(self):
+        """搜商品、看商品：接了购物顾问时只有顾问能用，主 agent 用 shop_for。"""
+        self._shopping_on()
+        if "shopper" in self.agents and not getattr(self, "_advising", False):
+            raise Blocked("参数错误", "找商品交给购物顾问：用 shop_for 说明顾客要什么")
+
     def _product(self, asin):
         row = self.shop.conn.execute("SELECT * FROM products WHERE asin = ?", (asin,)).fetchone()
         if row is None:
@@ -532,7 +562,7 @@ class Toolbox:
         return "；".join(notes)
 
     def _search_products(self, query, max_price=None):
-        self._shopping_on()
+        self._browsing_on()
         text = (query or "").strip()
         if not text:
             raise Blocked("参数错误", "关键词不能为空")
@@ -565,7 +595,7 @@ class Toolbox:
         return {"results": within, "over_max_price": over}
 
     def _get_product(self, asin):
-        self._shopping_on()
+        self._browsing_on()
         row = self._product(asin)
         return {
             "asin": row["asin"], "title": row["title"], "category": row["category"],
@@ -575,18 +605,50 @@ class Toolbox:
             "policy": self._policy_note(row) or "普通商品，签收后 7 天内可无理由退货",
         }
 
-    def _buy_now(self, asin, options=None, quantity=1):
-        """下单：规格和价格先算清楚，总价放进确认卡片，顾客确认了才真正下单付款。"""
-        self._shopping_on()
+    def _priced(self, asin, options):
+        """商品、补全以后的规格、按规格算出的单价。规格不对、售罄、价格算不出来的在这里报错。"""
         row = self._product(asin)
-        if not isinstance(quantity, int) or quantity < 1:
-            raise Blocked("参数错误", "数量要是正整数")
         product_options = json.loads(row["options"])
-        selected = self.shop._select_options(product_options, options or {})  # 规格不对、售罄的在这里报错
+        selected = self.shop._select_options(product_options, options or {})
         base = tuple(p for p in (row["price_min"], row["price_max"]) if p is not None)
         unit_price = variant_price(product_options, selected, base)
         if unit_price is None:
             raise Blocked("业务错误", "这个规格组合的价格无法确定，换一个规格")
+        return row, selected, unit_price
+
+    def _shop_for(self, need, max_price=None, avoid=None):
+        """交给购物顾问挑一件。顾问只交回编号和规格，价格、规格对不对、超没超预算由这里按商城数据核对，不信顾问自己说的。"""
+        self._shopping_on()
+        shopper = self.agents.get("shopper")
+        if shopper is None:
+            raise Blocked("参数错误", "没有接购物顾问，用 search_products 和 get_product 找商品")
+        brief = {"need": need, "max_price": max_price, "avoid": avoid, "preferences": preferences(self.shop, self.user_id, self.now)}
+        self._advising = True  # 顾问自己可以搜商品、看商品
+        try:
+            pick, steps, usage = shopper.recommend(self, brief)
+        finally:
+            self._advising = False
+        self.delegations.append({"agent": shopper.name, "steps": steps, "usage": usage})
+        reason = (pick.get("reason") or "")[:200]
+        if not pick.get("asin"):
+            return {"found": False, "reason": reason or "购物顾问没有找到合适的商品",
+                    **({"cheapest_over_budget": pick["cheapest_over_budget"]} if pick.get("cheapest_over_budget") else {})}
+        try:
+            row, selected, unit_price = self._priced(pick["asin"], pick.get("options"))
+        except (Blocked, ShopError) as error:
+            return {"found": False, "reason": f"购物顾问推荐的商品不能下单：{getattr(error, 'message', error)}"}
+        result = {"found": True, "asin": row["asin"], "title": row["title"][:40], "options": selected, "unit_price": unit_price,
+                  "policy": self._policy_note(row) or "普通商品，签收后 7 天内可无理由退货", "reason": reason}
+        if max_price is not None and unit_price > max_price + 0.01:
+            result["over_budget"] = True
+        return result
+
+    def _buy_now(self, asin, options=None, quantity=1):
+        """下单：规格和价格先算清楚，总价放进确认卡片，顾客确认了才真正下单付款。"""
+        self._shopping_on()
+        if not isinstance(quantity, int) or quantity < 1:
+            raise Blocked("参数错误", "数量要是正整数")
+        row, selected, unit_price = self._priced(asin, options)
         amount = round(unit_price * quantity, 2)
         self._confirmed("buy_now", {"asin": asin, "options": selected, "quantity": quantity, "amount": amount, "title": row["title"][:40]})
         order_id = self.shop.place_order(self.user_id, asin, selected, now=self.now, quantity=quantity, source="cs_agent")
