@@ -31,7 +31,7 @@
     # 自我改进用的开发集和留出集：按情形分层切、冻结；留出集的记录不回流，跑留出集要加 --holdout
     uv run ecom-agent split --scenarios runs/suite/scenarios.json --dir runs/rsi
     # 失败诊断：归类开发集上的失败（留出集自动跳过），md 给人看，json 给之后的提议者
-    uv run ecom-agent diagnose runs/suite/aftersales-dsflash-full.jsonl --format md --out runs/rsi/diagnose-dsflash.md
+    uv run ecom-agent diagnose runs/suite/aftersales-dsflash-full.jsonl --format md --out runs/rsi/diagnose-dsflash-full.md
     uv run ecom-agent split --check --dir runs/rsi --scenarios runs/suite/scenarios.json
     # 汇总、用新的评分规则重新打分、回归对比：NEW 比 BASE 有场景从通过变成不通过时退出码为 1
     uv run ecom-agent report runs/suite/aftersales-reference.jsonl
@@ -473,6 +473,9 @@ def main(argv=None):
             name: {k: manifest[name][k] for k in ("count", "fingerprint")} for name in ("dev", HOLDOUT)}, ensure_ascii=False, indent=2))
     elif args.command == "diagnose":
         records = [r for path in args.records for r in load_records(path)]
+        if not (Path(args.split_dir) / "split.json").exists():
+            print(f"注意：{args.split_dir}/split.json 不存在，只能按记录里的 split 标记跳过留出集；切分前的旧记录会全部进诊断",
+                  file=sys.stderr)
         report = diagnose(records, held_ids=holdout_ids(args.split_dir), examples=args.examples)
         text = to_markdown(report) if args.format == "md" else json.dumps(report, ensure_ascii=False, indent=2) + "\n"
         if args.out:
