@@ -109,6 +109,8 @@ class ClaudeRoles:
         self.calls.append({"role": role, "input_tokens": usage.input_tokens, "output_tokens": usage.output_tokens})
         if response.stop_reason == "refusal":
             raise Refused(f"{role} 的请求被拒绝了")
+        if response.stop_reason == "max_tokens":
+            raise RuntimeError(f"{role} 的回答被 max_tokens 截断了")
         text = next(block.text for block in response.content if block.type == "text")
         return json.loads(text)
 
