@@ -18,6 +18,10 @@ dependencies = [
     "uvicorn>=0.54.0",
 ]
 
+[project.optional-dependencies]
+# 自我改进闭环里的诊断员、提议者、审查员用 Claude（ecom-agent improve）；不跑闭环不用装
+rsi = ["anthropic>=2.22.0"]
+
 [project.scripts]
 ecom-kb = "ecom_agent_system.knowledge_base:main"
 ecom-shop = "ecom_agent_system.shop.cli:main"
